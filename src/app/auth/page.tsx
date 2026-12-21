@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/hooks/use-toast";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -49,7 +50,7 @@ export default function AuthPage() {
                 password,
             });
             if (error) throw error;
-            alert("Please check your email for the confirmation link.");
+            toast({ title: "Check your email", description: "Open the confirmation link we sent you to finish." });
         } catch (err: any) {
             setError(err.message);
         } finally {

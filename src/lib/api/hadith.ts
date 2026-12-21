@@ -117,7 +117,7 @@ export async function getHadithsForSection(
 
     return {
         arabic: araData?.hadiths || [],
-        translation: transData?.hadiths || []
+        translation: (transData?.hadiths || []).filter((h: Hadith) => h.text?.trim())
     };
 }
 
@@ -137,7 +137,7 @@ export function getSupportedBooks() {
             id: 'muslim',
             name: 'Sahih Muslim',
             author: 'Imam Muslim',
-            total: 7563, // Approx
+            total: 7563,
             description: 'The second most authentic book of Hadith.'
         },
         {
@@ -145,7 +145,7 @@ export function getSupportedBooks() {
             name: 'Sunan Abu Dawud',
             author: 'Abu Dawud',
             total: 5274,
-            description: 'Focuses on legal rulings (Fiqh).'
+            description: 'Focused on practical rulings. Gradings are shown, because not every hadith in it is authentic.'
         },
     ];
 }

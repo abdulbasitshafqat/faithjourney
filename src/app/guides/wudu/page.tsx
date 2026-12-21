@@ -3,6 +3,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle2, Droplets } from "lucide-react";
 import { Header } from "@/components/layout/Header";
+import { GuideExtrasBlock } from "@/components/guides/GuideExtrasBlock";
 import { Footer } from "@/components/layout/Footer";
 
 const wuduSteps = [
@@ -121,6 +122,7 @@ export default function WuduGuide() {
                         </p>
                     </div>
                 </div>
+                <GuideExtrasBlock slug="wudu" />
             </main>
             <Footer />
         </div>

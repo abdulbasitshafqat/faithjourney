@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     if (!article) return { title: "Article Not Found" };
 
     return {
-        title: article.title,
+        title: { absolute: `${article.title} | Faith Journey` },
         description: article.description,
         alternates: { canonical: `/knowledge/${article.slug}` },
     };

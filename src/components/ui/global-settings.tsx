@@ -8,7 +8,7 @@ import { useMounted } from "@/hooks/use-mounted";
 
 export function GlobalSettings() {
     const { fontSize, setFontSize } = useFontSize();
-    const { setTheme, theme } = useTheme();
+    const { setTheme, resolvedTheme: theme } = useTheme();
     const mounted = useMounted();
 
     if (!mounted) return null;

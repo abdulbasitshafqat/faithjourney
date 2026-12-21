@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { dayKey } from "@/lib/dates";
 
 // Extend navigator interface for TypeScript compatibility
 interface WebMCPNavigator extends Navigator {
@@ -58,7 +59,7 @@ export function useWebMCP() {
           required: ["goalText"]
         },
         execute(input: { goalText: string }) {
-          const today = new Date().toISOString().split("T")[0];
+          const today = dayKey();
           localStorage.setItem("daily_goal_text", input.goalText);
           localStorage.setItem("daily_goal_completed", "false");
           localStorage.setItem("daily_goal_date", today);
@@ -100,7 +101,7 @@ export function useWebMCP() {
           
           const newCount = currentCount + increment;
           const newTotal = currentTotal + increment;
-          const today = new Date().toISOString().split("T")[0];
+          const today = new Date().toDateString(); // the format the Tasbih page reads
 
           localStorage.setItem("tasbih-count", newCount.toString());
           localStorage.setItem("tasbih-total-today", newTotal.toString());
@@ -120,7 +121,7 @@ export function useWebMCP() {
         execute() {
           const language = localStorage.getItem("fj_language") || "en";
           const timeFormat = localStorage.getItem("fj_timeFormat") || "12h";
-          const method = localStorage.getItem("fj_method") || "1";
+          const method = localStorage.getItem("fj_method") || "0";
           const school = localStorage.getItem("fj_school") || "1";
           const notifications = localStorage.getItem("fj_notifications") !== "false";
           return { language, timeFormat, method, school, notifications };

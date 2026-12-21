@@ -5,14 +5,12 @@ export const fastingGuide = {
     steps: [
         {
             title: "Intention (Niyyah)",
-            description: "The intention to fast must be made before Fajr (dawn). It is an act of the heart.",
-            arabic: "وَبِصَوْمِ غَدٍ نَّوَيْتُ مِنْ شَهْرِ رَمَضَانَ",
-            transliteration: "Wa bisawmi ghadin nawaiytu min shahri Ramadan",
-            meaning: "I intend to keep the fast for tomorrow in the month of Ramadan"
+            description: "Decide in your heart, before dawn, that you will fast. Knowing that tomorrow is Ramadan and planning to fast it is enough.",
+            note: "No spoken wording for this intention is reported from the Prophet ﷺ in the major collections. The sentence often printed on Ramadan calendars is a later teaching aid."
         },
         {
             title: "Suhoor (Pre-dawn Meal)",
-            description: "It is a Sunnah to eat a meal before dawn. The Prophet (PBUH) said there is blessing in Suhoor.",
+            description: "Eat something before dawn, even if it is small. The Prophet ﷺ said: take suhoor, for there is blessing in it (Sahih al-Bukhari 1923).",
             note: "Finish eating before the Fajr adhan begins."
         },
         {
@@ -22,18 +20,18 @@ export const fastingGuide = {
         },
         {
             title: "Iftar (Breaking Fast)",
-            description: "Hasten to break the fast as soon as the sun sets (Maghrib time).",
+            description: "Break your fast as soon as the sun sets. The Prophet ﷺ said people remain upon good as long as they hasten to break the fast (Sahih al-Bukhari 1957).",
             instruction: "Break your fast with dates or water.",
             dua: {
-                arabic: "اللَّهُمَّ إِنِّي لَكَ صُمْتُ وَبِكَ آمَنْتُ وَعَلَيْكَ تَوَكَّلْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ",
-                transliteration: "Allahumma inni laka sumtu wa bika aamantu wa 'alayka tawakkaltu wa 'ala rizq-ika aftartu",
-                meaning: "O Allah! I fasted for You and I believe in You and I put my trust in You and I break my fast with Your sustenance"
+                arabic: "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ",
+                transliteration: "Dhahaba adh-dhama'u wabtallatil-'uruqu wa thabatal-ajru in sha' Allah",
+                meaning: "The thirst has gone, the veins are moistened, and the reward is confirmed, if Allah wills. (Sunan Abi Dawud 2357, graded hasan)"
             }
         }
     ],
     rules: [
         { title: "Who Must Fast?", description: "Every adult, sane, healthy Muslim." },
-        { title: "Exemptions", description: "Travelers, the sick, elderly, pregnant or nursing women, and women on menstruation/postnatal bleeding." },
+        { title: "Exemptions", description: "Travellers, the sick, the elderly who cannot fast, and pregnant or nursing women who fear harm. Women do not fast during menstruation or postnatal bleeding, and make up those days later." },
         { title: "Nullifiers", description: "Eating/drinking intentionally, intentional vomiting, and marital relations during the day." }
     ]
 };
@@ -182,9 +180,9 @@ export const zakatGuideContent = {
         {
             title: "Conditions for Zakat",
             items: [
-                "Example: Muslim, Adult, Sane, Free",
+                "You are Muslim (most schools also include a child's wealth)",
                 "Complete ownership of wealth",
-                "Wealth beyond basic needs",
+                "Wealth beyond your basic needs and debts that are due",
                 "Reaching the Nisab (threshold)",
                 "Possession for one lunar year (Hawl)"
             ]
@@ -229,7 +227,7 @@ export const janazahGuide = {
         {
             step: 1,
             title: "First Takbir: Surah Al-Fatihah",
-            description: "Raise your hands to your ears or shoulders, say 'Allahu Akbar' to enter the prayer, and fold your hands over your chest. Recite Surah Al-Fatihah silently. According to the authentic Sunnah (Sahih Bukhari 1335), reciting Al-Fatihah is obligatory in the funeral prayer.",
+            description: "Raise your hands to your ears or shoulders, say 'Allahu Akbar' to enter the prayer, and fold your hands over your chest. Recite Surah Al-Fatihah silently. Ibn Abbas (RA) recited it and said it is the Sunnah (Sahih al-Bukhari 1335). The Shafi'i and Hanbali schools require it. The Hanafi school recites the opening supplication here instead.",
             arabic: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿١﴾ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَٰنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿٥﴾ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴿٦﴾ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ﴿٧﴾",
             transliteration: "Bismillahir-Rahmanir-Rahim. Alhamdu lillahi Rabbil-'Alamin. Ar-Rahmanir-Rahim. Maliki Yawmid-Din. Iyyaka na'budu wa iyyaka nasta'in. Ihdinas-Siratal-Mustaqim. Siratal-ladhina an'amta 'alayhim, ghayril-maghdubi 'alayhim wa lad-dallin.",
             meaning: "In the name of Allah, the Entirely Merciful, the Especially Merciful. [All] praise is [due] to Allah, Lord of the worlds - The Entirely Merciful, the Especially Merciful, Sovereign of the Day of Recompense. It is You we worship and You we ask for help. Guide us to the straight path - The path of those upon whom You have bestowed favor, not of those who have evoked [Your] anger or of those who are astray."
@@ -253,7 +251,7 @@ export const janazahGuide = {
         {
             step: 4,
             title: "Fourth Takbir & Tasleem (Salam)",
-            description: "Say 'Allahu Akbar', pause briefly to make general dua for yourself and the Ummah, and conclude the prayer by turning your head to the right and saying Salam. Reciting one Salam to the right is the established primary Sunnah, although saying two Salams is also acceptable.",
+            description: "Say 'Allahu Akbar', pause briefly to make general dua for yourself and the Ummah, and conclude the prayer by turning your head to the right and saying Salam. Some schools give one salam to the right and others give two. Follow your imam.",
             arabic: "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ",
             transliteration: "Assalamu 'Alaikum wa Rahmatullah",
             meaning: "Peace and mercy of Allah be upon you."

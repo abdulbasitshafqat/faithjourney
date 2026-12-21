@@ -18,13 +18,14 @@ import { User, Session, AuthChangeEvent } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { GlobalSettings } from "@/components/ui/global-settings";
 import { cn } from "@/lib/utils";
-// Force HMR update
 
 export function Header() {
+    const pathname = usePathname();
     const [isScrolled, setIsScrolled] = useState(false);
     const [scrollProgress, setScrollProgress] = useState(0);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const showProgress = pathname.includes("/quran") || pathname.includes("/hadith");
     const [user, setUser] = useState<User | null>(null);
-    const pathname = usePathname();
 
     useEffect(() => {
         const handleScroll = () => {
@@ -33,11 +34,13 @@ export function Header() {
             // Calculate scroll progress for the progress bar
             const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
             const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            const scrolled = (winScroll / height) * 100;
-            setScrollProgress(scrolled);
+            if (showProgress) setScrollProgress(height > 0 ? (winScroll / height) * 100 : 0);
         };
-        window.addEventListener("scroll", handleScroll);
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, [showProgress]);
 
+    useEffect(() => {
         // Auth listener
         supabase.auth.getSession().then(({ data: { session } }) => {
             setUser(session?.user ?? null);
@@ -51,7 +54,6 @@ export function Header() {
         });
 
         return () => {
-            window.removeEventListener("scroll", handleScroll);
             subscription.unsubscribe();
         };
     }, []);
@@ -73,13 +75,13 @@ export function Header() {
                     <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center group-hover:bg-primary/20 transition-colors">
                         <Moon className="h-5 w-5 text-primary rotate-[-15deg]" />
                     </div>
-                    <span className="text-2xl font-serif font-bold text-primary tracking-tight">
-                        Faith Journey Pro
+                    <span className="whitespace-nowrap text-xl font-serif font-bold text-primary tracking-tight xl:text-2xl">
+                        Faith Journey
                     </span>
                 </Link>
 
                 {/* Desktop Navigation */}
-                <nav aria-label="Primary navigation" className="hidden md:flex items-center space-x-8">
+                <nav aria-label="Primary navigation" className="hidden xl:flex items-center space-x-7">
                     {[
                         { name: "Quran", href: "/quran" },
                         { name: "Hadith", href: "/hadith" },
@@ -87,7 +89,7 @@ export function Header() {
                         { name: "Prayer Times", href: "/prayer-times" },
                         { name: "Guides", href: "/guides" },
                         { name: "Tasbih", href: "/tasbih" },
-                        { name: "Knowledge", href: "/knowledge" },
+                        { name: "Learn", href: "/learn" },
                     ].map((link) => (
                         <Link
                             key={link.href}
@@ -109,7 +111,7 @@ export function Header() {
                 </nav>
 
                 {/* Actions */}
-                <div className="hidden md:flex items-center space-x-4">
+                <div className="hidden xl:flex items-center space-x-3">
                     {user ? (
                         <>
                             <Link href="/bookmarks" title="My Bookmarks" aria-label="My Bookmarks">
@@ -129,7 +131,7 @@ export function Header() {
                         </Link>
                     )}
                     <GlobalSettings />
-                    <Link href="/settings">
+                    <Link href="/explore">
                         <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-primary">
                             More
                         </Button>
@@ -137,8 +139,8 @@ export function Header() {
                 </div>
 
                 {/* Mobile Menu */}
-                <div className="md:hidden">
-                    <Sheet>
+                <div className="xl:hidden">
+                    <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                         <SheetTrigger asChild>
                             <Button
                                 variant="ghost"
@@ -162,21 +164,22 @@ export function Header() {
                                 </Link>
                             </SheetHeader>
 
-                            <div className="flex flex-col h-full">
+                            <div className="flex h-full flex-col overflow-y-auto">
                                 <div className="flex flex-col gap-2">
                                     {[
+                                        { name: "My Journey", href: "/journey" },
                                         { name: "Quran", href: "/quran" },
                                         { name: "Hadith", href: "/hadith" },
                                         { name: "Prayer Times", href: "/prayer-times" },
                                         { name: "Duas & Azkar", href: "/duas" },
                                         { name: "Guides", href: "/guides" },
                                         { name: "Tasbih", href: "/tasbih" },
-                                        { name: "Names of Allah", href: "/names" },
-                                        { name: "Knowledge", href: "/knowledge" },
+                                        { name: "Learning Paths", href: "/learn" },
                                     ].map((link) => (
                                         <Link
                                             key={link.href}
                                             href={link.href}
+                                            onClick={() => setMenuOpen(false)}
                                             aria-current={pathname.startsWith(link.href) ? "page" : undefined}
                                             className={cn(
                                                 "flex items-center justify-between p-3 rounded-xl transition-all duration-200 group",
@@ -214,9 +217,9 @@ export function Header() {
                                                 </Button>
                                             </Link>
                                         )}
-                                        <Link href="/settings">
+                                        <Link href="/explore" onClick={() => setMenuOpen(false)}>
                                             <Button className="w-full h-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 justify-between px-4 font-serif group">
-                                                More Settings
+                                                Everything in the app
                                                 <span className="bg-white/20 p-1 rounded-md group-hover:bg-white/30 transition-colors">
                                                     <Menu className="h-4 w-4" />
                                                 </span>
@@ -234,7 +237,7 @@ export function Header() {
             </div>
 
             {/* Reading Progress Bar (visible on Quran/Hadith pages) */}
-            {(pathname.includes("/quran") || pathname.includes("/hadith")) && (
+            {showProgress && (
                 <div className="h-1 w-full bg-primary/5 absolute bottom-0">
                     <div
                         className="h-full bg-primary transition-all duration-150 ease-out"

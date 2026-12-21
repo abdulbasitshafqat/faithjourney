@@ -20,10 +20,12 @@ import {
     Trash2,
     Vibrate
 } from "lucide-react";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { useMounted } from "@/hooks/use-mounted";
 import { format } from "date-fns";
+import { toast } from "@/hooks/use-toast";
+import { completeItem } from "@/lib/journey/store";
 
 // Types
 interface Dhikr {
@@ -53,6 +55,7 @@ const DEFAULT_AZKAR: Dhikr[] = [
 
 export default function TasbihPage() {
     const mounted = useMounted();
+    const audioRef = useRef<AudioContext | null>(null);
 
     // Core State
     const [count, setCount] = useState(0);
@@ -124,8 +127,9 @@ export default function TasbihPage() {
 
     const playSound = useCallback(() => {
         if (!isSoundEnabled) return;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+        // One shared audio context: browsers stop making sound after a few dozen.
+        audioRef.current ??= new AudioContext();
+        const audioContext = audioRef.current;
         const oscillator = audioContext.createOscillator();
         const gainNode = audioContext.createGain();
 
@@ -157,13 +161,13 @@ export default function TasbihPage() {
         };
         setHistory(prev => [log, ...prev].slice(0, 100)); // Keep last 100
         setCount(0);
-        alert("Session saved to history!");
+        toast({ title: "Saved to history", description: `${count} ${selectedDhikr.english}` });
     };
 
     const handleTargetReached = useCallback(() => {
         if (navigator.vibrate) navigator.vibrate([50, 50, 50]);
         playSound();
-        // Optional: Auto-log or just notify
+        completeItem("dhikr");
     }, [playSound]);
 
     const increment = () => {
@@ -181,9 +185,7 @@ export default function TasbihPage() {
     };
 
     const handleReset = () => {
-        if (confirm("Reset counter? This will verify end of session.")) {
-            logSession();
-        }
+        logSession();
     };
 
     const handleAddCustom = () => {

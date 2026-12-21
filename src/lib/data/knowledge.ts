@@ -18,7 +18,7 @@ export const articles: Article[] = [
         readTime: "6 min read",
         content: `
             <h3>The Anchor of the Believer</h3>
-            <p>In a world of constant flux and distraction, Salah (prayer) serves as the unchanging anchor of a believer's life. It is not merely a ritualistic movement of the body, but a profound spiritual journey that the soul undertakes five times a day. As the Prophet Muhammad (PBUH) said, "Salah is the Mi'raj (ascension) of the believer."</p>
+            <p>In a world of constant flux and distraction, Salah (prayer) serves as the unchanging anchor of a believer's life. It is not merely a ritualistic movement of the body, but a profound spiritual journey that the soul undertakes five times a day. The Prophet Muhammad ﷺ compared the five prayers to a river at your door in which you bathe five times a day, leaving no dirt behind (Sahih al-Bukhari 528).</p>
             
             <h3>A Holistic Reset</h3>
             <p>Each prayer corresponds to a different phase of the day, offering a psychological and spiritual reset:</p>
@@ -490,18 +490,18 @@ export const articles: Article[] = [
     {
         slug: "scientific-miracles-quran",
         title: "Science and the Quran",
-        description: "Exploring verses that align startlingly with modern embryology, cosmology, and geology.",
+        description: "Reflections on verses about creation, and how to read them with care alongside modern science.",
         category: "Faith",
         readTime: "8 min read",
         content: `
             <h3>Not a Science Textbook</h3>
-            <p>The Quran is a book of signs, not science. However, when it touches upon natural phenomena, it is accurate accurately in ways that were impossible to know in the 7th century.</p>
+            <p>The Quran is a book of signs, not science. However, when it touches upon natural phenomena, many readers find its descriptions striking. Scholars differ on how far to link verses to scientific findings, because theories change and the Quran does not. Read these as reflections, not proofs.</p>
 
             <h3>Examples</h3>
             <ul>
-                <li><strong>Embryology:</strong> Surah Al-Mu’minun describes the fetus as a 'Alaqah' (leech-like clot/suspended substance), which accurately describes the early embryo's blood-drinking attachment to the uterus.</li>
-                <li><strong>Cosmology:</strong> The Quran mentions the universe was "smoke" (gas) and is strictly expanding ("We are its expanders" - 51:47), aligning with the Big Bang and cosmic expansion theory.</li>
-                <li><strong>Mountains:</strong> Described as "pegs" (Awtaad) that stabilize the earth; geology confirms mountains have deep roots preventing tectonic shaking.</li>
+                <li><strong>Embryology:</strong> Surah Al-Mu’minun describes the fetus as a 'Alaqah' (leech-like clot/suspended substance), which many readers connect with the way the early embryo attaches to the wall of the womb.</li>
+                <li><strong>Cosmology:</strong> The Quran mentions the universe was "smoke" (gas) and is strictly expanding ("We are its expanders" - 51:47), which many readers connect with the expansion of the universe.</li>
+                <li><strong>Mountains:</strong> Described as "pegs" (Awtaad) that stabilize the earth; geology shows that large mountain ranges have deep roots beneath them.</li>
             </ul>
         `
     },

@@ -2,11 +2,11 @@
 
 import { useEffect } from 'react';
 import { App } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { useRouter, usePathname } from 'next/navigation';
 import { Toast } from '@capacitor/toast';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { dailyAyats } from '@/lib/data/daily-ayats';
-import { duasData } from '@/lib/data/duas';
+import { refreshAlerts } from '@/lib/prayer-alerts';
 import { useWebMCP } from '@/hooks/useWebMCP';
 import { supabase } from '@/lib/supabase';
 import { Browser } from '@capacitor/browser';
@@ -18,8 +18,31 @@ export default function AppFlowProvider({ children }: { children: React.ReactNod
 
     // Scroll to top on route change to ensure pages start from the top
     useEffect(() => {
+        // Links such as /quran/2-al-baqarah#ayah-2-255 choose their own position.
+        if (window.location.hash) return;
         window.scrollTo({ top: 0, behavior: 'instant' });
     }, [pathname]);
+
+    // Renew the next 14 days of alerts when the app opens and whenever it returns to the front.
+    useEffect(() => {
+        if (!Capacitor.isNativePlatform()) return;
+        let lastRun = 0;
+        const run = () => {
+            if (Date.now() - lastRun < 6 * 3600000) return;
+            lastRun = Date.now();
+            refreshAlerts().catch((error) => { lastRun = 0; console.warn("Alerts were not renewed.", error); });
+        };
+        run();
+        const resume = App.addListener('appStateChange', ({ isActive }) => { if (isActive) run(); });
+        const tap = LocalNotifications.addListener('localNotificationActionPerformed', ({ notification }) => {
+            const route = notification.extra?.route;
+            if (typeof route === "string" && route.startsWith("/")) router.push(route);
+        });
+        return () => {
+            resume.then((l) => l.remove()).catch(() => undefined);
+            tap.then((l) => l.remove()).catch(() => undefined);
+        };
+    }, [router]);
 
     useEffect(() => {
         let lastBackPress = 0;
@@ -40,8 +63,7 @@ export default function AppFlowProvider({ children }: { children: React.ReactNod
                 const urlStr = data.url;
                 if (!urlStr) return;
 
-                console.log("App opened with deep link URL:", urlStr);
-
+    
                 // Replace scheme with a parseable URL scheme for URL parsing
                 // Since data.url could be com.faithjourney.pro://auth/callback?code=...
                 // we can convert it to https://faithjourney.pro/auth/callback?code=... for standard URL parsing
@@ -99,111 +121,6 @@ export default function AppFlowProvider({ children }: { children: React.ReactNod
                 router.back();
             }
         }) : null;
-
-        const scheduleDailyAyat = async () => {
-            try {
-                if (!isPluginAvailable("LocalNotifications")) return;
-                let isEnabled = false;
-                if (typeof window !== "undefined") {
-                    const saved = localStorage.getItem("fj_notification_preferences");
-                    if (saved) {
-                        try {
-                            isEnabled = JSON.parse(saved).dailyAyat === true;
-                        } catch {
-                            localStorage.removeItem("fj_notification_preferences");
-                        }
-                    }
-                }
-
-                const permission = await LocalNotifications.checkPermissions();
-                if (permission.display !== "granted") return;
-
-                const pending = await LocalNotifications.getPending();
-                const dailyNotification = pending.notifications.find(n => n.id === 88888);
-
-                if (!isEnabled) {
-                    if (dailyNotification) {
-                        await LocalNotifications.cancel({ notifications: [dailyNotification] });
-                    }
-                    return;
-                }
-
-                if (!dailyNotification) {
-                    const ayat = dailyAyats[Math.floor(Math.random() * dailyAyats.length)];
-                    const scheduleDate = new Date();
-                    scheduleDate.setHours(9);
-                    scheduleDate.setMinutes(0);
-                    if (scheduleDate <= new Date()) scheduleDate.setDate(scheduleDate.getDate() + 1);
-
-                    await LocalNotifications.schedule({
-                        notifications: [{
-                            title: "Daily Verse",
-                            body: `"${ayat.text}" - ${ayat.reference}`,
-                            id: 88888,
-                            schedule: { at: scheduleDate, every: 'day', allowWhileIdle: true }
-                        }]
-                    });
-                }
-            } catch (error) {
-                console.error("Error scheduling daily ayat:", error);
-            }
-        };
-
-        const scheduleDailyDua = async () => {
-            try {
-                if (!isPluginAvailable("LocalNotifications")) return;
-                let isEnabled = false;
-                if (typeof window !== "undefined") {
-                    const saved = localStorage.getItem("fj_notification_preferences");
-                    if (saved) {
-                        try {
-                            isEnabled = JSON.parse(saved).dailyDua === true;
-                        } catch {
-                            localStorage.removeItem("fj_notification_preferences");
-                        }
-                    }
-                }
-
-                const permission = await LocalNotifications.checkPermissions();
-                if (permission.display !== "granted") return;
-
-                const pending = await LocalNotifications.getPending();
-                const dailyDuaNotification = pending.notifications.find(n => n.id === 99999);
-
-                if (!isEnabled) {
-                    if (dailyDuaNotification) {
-                        await LocalNotifications.cancel({ notifications: [dailyDuaNotification] });
-                    }
-                    return;
-                }
-
-                if (!dailyDuaNotification) {
-                    const today = new Date();
-                    const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
-                    const dua = duasData[dayOfYear % duasData.length];
-
-                    const scheduleDate = new Date();
-                    scheduleDate.setHours(20); // 8 PM
-                    scheduleDate.setMinutes(0);
-                    if (scheduleDate <= new Date()) scheduleDate.setDate(scheduleDate.getDate() + 1);
-
-                    await LocalNotifications.schedule({
-                        notifications: [{
-                            title: "Daily Dua",
-                            body: `${dua.translations.en}`,
-                            id: 99999,
-                            schedule: { at: scheduleDate, every: 'day', allowWhileIdle: true }
-                        }]
-                    });
-
-                }
-            } catch (error) {
-                console.error("Error scheduling daily dua:", error);
-            }
-        };
-
-        scheduleDailyAyat();
-        scheduleDailyDua();
 
         return () => {
             backButtonListener?.then(listener => listener.remove()).catch(() => undefined);

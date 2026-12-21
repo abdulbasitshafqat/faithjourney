@@ -3,7 +3,7 @@ import Link from "next/link";
 export function Footer() {
     return (
         <footer className="bg-muted/30 border-t mt-auto">
-            <div className="container mx-auto px-4 py-12">
+            <div className="container mx-auto px-4 pb-28 pt-12 md:pb-12">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
                     {/* Brand */}
                     <div className="space-y-4">
@@ -11,7 +11,7 @@ export function Footer() {
                             Faith Journey
                         </h3>
                         <p className="text-muted-foreground text-sm leading-relaxed">
-                            Your comprehensive digital companion for spiritual growth, prayer, and knowledge.
+                            Quran, prayer and a few quiet minutes every day. Free and without ads.
                         </p>
                     </div>
 
@@ -19,6 +19,16 @@ export function Footer() {
                     <div>
                         <h4 className="font-semibold mb-4">Features</h4>
                         <ul className="space-y-2 text-sm text-muted-foreground">
+                            <li>
+                                <Link href="/journey" className="hover:text-primary transition-colors">
+                                    My Journey
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href="/learn" className="hover:text-primary transition-colors">
+                                    Learning Paths
+                                </Link>
+                            </li>
                             <li>
                                 <Link href="/quran" className="hover:text-primary transition-colors">
                                     Holy Quran
@@ -46,6 +56,16 @@ export function Footer() {
                     <div>
                         <h4 className="font-semibold mb-4">Resources</h4>
                         <ul className="space-y-2 text-sm text-muted-foreground">
+                            <li>
+                                <Link href="/guides" className="hover:text-primary transition-colors">
+                                    Guides
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href="/knowledge" className="hover:text-primary transition-colors">
+                                    Articles
+                                </Link>
+                            </li>
                             <li>
                                 <Link href="/duas" className="hover:text-primary transition-colors">
                                     Duas & Azkar

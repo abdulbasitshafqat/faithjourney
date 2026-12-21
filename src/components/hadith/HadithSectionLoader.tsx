@@ -36,7 +36,7 @@ async function fetchSection(edition: string, sectionId: string): Promise<Hadith[
   if (!response.ok) throw new Error(`Could not load ${edition}`);
 
   const payload = (await response.json()) as SectionPayload;
-  return payload.hadiths ?? [];
+  return (payload.hadiths ?? []).filter((hadith) => hadith.text?.trim());
 }
 
 export default function HadithSectionLoader({
@@ -89,6 +89,17 @@ export default function HadithSectionLoader({
       cancelled = true;
     };
   }, [bookId, sectionId]);
+
+  // Source links point at one hadith, which may only exist once the full chapter has loaded.
+  useEffect(() => {
+    if (isLoading || !/^#hadith-[\d.]+$/.test(window.location.hash)) return;
+    const frame = requestAnimationFrame(() => {
+      const target = document.getElementById(window.location.hash.slice(1));
+      target?.scrollIntoView({ block: "start" });
+      target?.classList.add("ring-2", "ring-primary");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isLoading]);
 
   return (
     <>

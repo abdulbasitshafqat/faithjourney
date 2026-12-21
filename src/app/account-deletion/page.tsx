@@ -7,6 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/lib/supabase";
+import { clearJourney } from "@/lib/journey/store";
 import { Loader2, ShieldAlert, Trash2 } from "lucide-react";
 
 export default function AccountDeletionPage() {
@@ -38,6 +39,7 @@ export default function AccountDeletionPage() {
         Object.keys(localStorage)
             .filter((key) => key.startsWith("fj_"))
             .forEach((key) => localStorage.removeItem(key));
+        clearJourney();
         setEmail(null);
         setConfirming(false);
         setDeleting(false);

@@ -31,7 +31,7 @@ export default function PrivacyPage() {
                         <div className="space-y-5 text-muted-foreground leading-relaxed">
                             <div>
                                 <h3 className="font-semibold text-foreground mb-2">Account information</h3>
-                                <p>If you create an account, Supabase Authentication processes your email address, login credentials, and authentication identifiers. Synced reading progress and streak data are associated with your account.</p>
+                                <p>If you create an account, Supabase Authentication processes your email address, login credentials, and authentication identifiers. Bookmarks, synced reading progress, and streak data are associated with your account.</p>
                             </div>
                             <div>
                                 <h3 className="font-semibold text-foreground mb-2">Location</h3>
@@ -39,7 +39,7 @@ export default function PrivacyPage() {
                             </div>
                             <div>
                                 <h3 className="font-semibold text-foreground mb-2">On-device preferences</h3>
-                                <p>The app stores settings such as theme, prayer calculation method, notification preferences, bookmarks, reading position, and Tasbih counts locally on your device.</p>
+                                <p>The app stores settings such as theme, prayer calculation method, chosen city or last location, and notification preferences on your device. Your streak, lesson results, prayer tracker, journal entries, and Tasbih counts also stay on your device. We cannot see them, and they leave it only if you save or share a backup yourself.</p>
                             </div>
                             <div>
                                 <h3 className="font-semibold text-foreground mb-2">Technical information</h3>

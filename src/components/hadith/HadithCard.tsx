@@ -1,6 +1,8 @@
 'use client';
 import { Hadith } from '@/lib/api/hadith';
 import { cn } from '@/lib/utils';
+import { shareText } from '@/lib/share';
+import { toast } from '@/hooks/use-toast';
 import { Share2, Bookmark, Copy, Check, Loader2, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { toggleBookmark } from '@/lib/api/bookmarks';
@@ -31,23 +33,11 @@ export const HadithCard = ({ item, bookName, chapterName, showUrdu, user, isBook
         setTimeout(() => setCopiedId(null), 2000);
     };
 
-    const handleShare = async () => {
-        if (navigator.share) {
-            try {
-                await navigator.share({
-                    title: 'Hadith from FaithJourney',
-                    text: `${item.arabic.text}\n\n${item.english.text}\n(${bookName})`,
-                    url: window.location.href,
-                });
-            } catch (err) {
-                console.error('Error sharing:', err);
-            }
-        }
-    };
+    const handleShare = () => shareText(`${item.arabic.text}\n\n${item.english.text}\n(${bookName} ${displayNumber})`, `${window.location.pathname}#hadith-${item.english.hadithnumber}`);
 
     const handleBookmark = async () => {
         if (!user) {
-            alert('Please sign in to bookmark Hadiths.');
+            toast({ title: 'Sign in to bookmark', description: 'Bookmarks are saved to your account.' });
             return;
         }
 
@@ -69,7 +59,7 @@ export const HadithCard = ({ item, bookName, chapterName, showUrdu, user, isBook
             onBookmarkUpdate(id, result.action === 'added');
         } catch (error) {
             console.error('Error bookmarking:', error);
-            alert((error as Error).message || 'Failed to update bookmark');
+            toast({ title: 'Bookmark not saved', description: 'Check your connection and try again.', variant: 'destructive' });
         } finally {
             setIsLoading(false);
         }
@@ -106,16 +96,18 @@ export const HadithCard = ({ item, bookName, chapterName, showUrdu, user, isBook
     };
 
     const grade = getImplicitGrade();
+    // Sahih Muslim is cited everywhere by its standard number, not by its position in this file.
+    const displayNumber = bookName.includes("Muslim") && item.english.arabicnumber ? Math.floor(item.english.arabicnumber) : item.english.hadithnumber;
 
     return (
         <div
             id={`hadith-${item.english.hadithnumber}`}
-            className="bg-card/40 backdrop-blur-md rounded-2xl shadow-xl border border-primary/10 overflow-hidden hover:shadow-2xl transition-all duration-300 group"
+            className="scroll-mt-24 bg-card rounded-2xl shadow-sm border border-primary/10 overflow-hidden hover:shadow-2xl transition-all duration-300 group"
         >
             {/* Header: Number & Grade */}
             <div className="bg-primary/5 px-6 py-4 flex justify-between items-center border-b border-primary/10">
                 <span className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-background border border-primary/10 text-primary text-xs font-black uppercase tracking-widest shadow-sm">
-                    Hadith #{item.english.hadithnumber}
+                    Hadith {displayNumber}
                 </span>
 
                 {grade && (
@@ -164,7 +156,7 @@ export const HadithCard = ({ item, bookName, chapterName, showUrdu, user, isBook
                         </div>
                         <div className="flex justify-between pb-1">
                             <span className="text-muted-foreground">Hadith Number</span>
-                            <span className="font-mono font-bold text-foreground">{item.english.hadithnumber}</span>
+                            <span className="font-mono font-bold text-foreground">{displayNumber}</span>
                         </div>
                         {item.english.reference && (
                             <div className="flex justify-between">
@@ -199,7 +191,7 @@ export const HadithCard = ({ item, bookName, chapterName, showUrdu, user, isBook
                     <button
                         onClick={handleCopy}
                         className="p-3 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full transition-all duration-300"
-                        title="Copy Text"
+                        title="Copy Text" aria-label="Copy hadith"
                     >
                         {copiedId === item.english.hadithnumber ? <Check size={20} className="text-emerald-500" /> : <Copy size={20} />}
                     </button>
@@ -207,7 +199,7 @@ export const HadithCard = ({ item, bookName, chapterName, showUrdu, user, isBook
                     <button
                         onClick={handleShare}
                         className="p-3 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full transition-all duration-300"
-                        title="Share"
+                        title="Share" aria-label="Share hadith"
                     >
                         <Share2 size={20} />
                     </button>

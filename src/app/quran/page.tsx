@@ -11,9 +11,10 @@ import { getSurahSlug } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { Search } from "lucide-react";
+import { ContinueReading } from "@/components/journey/ContinueReading";
 
 export default function QuranPage() {
-    const { data: surahs, isLoading } = useQuery({
+    const { data: surahs, isLoading, isError, refetch } = useQuery({
         queryKey: ["surahs"],
         queryFn: getSurahs,
     });
@@ -23,7 +24,9 @@ export default function QuranPage() {
     const filteredSurahs = surahs?.filter(
         (surah) =>
             surah.name_simple.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            surah.translated_name.name.toLowerCase().includes(searchQuery.toLowerCase())
+            surah.translated_name.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            surah.name_arabic.includes(searchQuery.trim()) ||
+            String(surah.id) === searchQuery.trim()
     );
 
     return (
@@ -42,7 +45,8 @@ export default function QuranPage() {
                     <div className="relative max-w-md mx-auto">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
-                            placeholder="Search Surah..."
+                            aria-label="Search surahs"
+                            placeholder="Search by name or number"
                             className="pl-10 bg-card/50 backdrop-blur-sm border-primary/20 focus:border-primary"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -50,6 +54,9 @@ export default function QuranPage() {
                     </div>
                 </div>
 
+                <div className="mx-auto mb-8 max-w-md"><ContinueReading /></div>
+                {isError && <div className="py-10 text-center"><p className="text-lg text-muted-foreground">The list of surahs could not load. Check your connection.</p><button className="mt-4 min-h-11 font-semibold text-primary underline underline-offset-4" onClick={() => void refetch()}>Try again</button></div>}
+                {filteredSurahs?.length === 0 && <p className="py-10 text-center text-lg text-muted-foreground">No surah matches that. Try another spelling, or its number.</p>}
                 {isLoading ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {[...Array(9)].map((_, i) => (

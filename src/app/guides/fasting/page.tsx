@@ -1,6 +1,7 @@
 "use client";
 
 import { Header } from "@/components/layout/Header";
+import { GuideExtrasBlock } from "@/components/guides/GuideExtrasBlock";
 import { Footer } from "@/components/layout/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { fastingGuide } from "@/lib/data/guides-content";
@@ -45,16 +46,6 @@ export default function FastingGuidePage() {
                                         {step.description}
                                     </p>
 
-                                    {step.arabic && (
-                                        <div className="bg-muted/30 p-6 rounded-xl border border-primary/10 mt-4">
-                                            <p className="font-arabic text-3xl text-right text-primary leading-loose mb-4" dir="rtl">
-                                                {step.arabic}
-                                            </p>
-                                            <p className="font-medium text-foreground mb-1">{step.transliteration}</p>
-                                            <p className="text-sm text-muted-foreground italic">"{step.meaning}"</p>
-                                        </div>
-                                    )}
-
                                     {step.dua && (
                                         <div className="bg-muted/30 p-6 rounded-xl border border-primary/10 mt-4">
                                             <p className="text-sm font-bold uppercase tracking-wider opacity-70 mb-2">Dua to Recite</p>
@@ -91,6 +82,7 @@ export default function FastingGuidePage() {
                         ))}
                     </div>
                 </div>
+                <GuideExtrasBlock slug="fasting" />
             </main>
             <Footer />
         </div>

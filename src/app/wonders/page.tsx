@@ -28,7 +28,7 @@ export default function WondersPage() {
                         animate={{ opacity: 1, y: 0 }}
                         className="mb-4 font-serif text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 to-amber-100 md:text-6xl drop-shadow-md"
                     >
-                        Wonders of the Divine
+                        Signs in Creation
                     </motion.h1>
                     <motion.p
                         initial={{ opacity: 0 }}
@@ -36,7 +36,7 @@ export default function WondersPage() {
                         transition={{ delay: 0.2 }}
                         className="mx-auto max-w-2xl text-lg text-emerald-100/80 font-sans"
                     >
-                        Explore the miraculous scientific truths revealed in the Quran centuries before modern discovery. A journey through cosmos, earth, and life.
+                        Verses that invite us to look at the universe, the earth and life. The links to science here are reflections, not proofs: theories change, and scholars differ on how to read these verses.
                     </motion.p>
                 </header>
 

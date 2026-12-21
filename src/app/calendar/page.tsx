@@ -1,50 +1,27 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useQuery } from "@tanstack/react-query";
-import { getPrayerCalendar } from "@/lib/api/prayer-times";
-import { Geolocation } from '@capacitor/geolocation';
-import { Skeleton } from "@/components/ui/skeleton";
-import { Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, Info } from "lucide-react";
+import { UpcomingDates } from "@/components/home/UpcomingDates";
+import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { HIJRI_MONTHS, ISLAMIC_EVENTS, toHijri } from "@/lib/hijri";
+import { useMounted } from "@/hooks/use-mounted";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 export default function CalendarPage() {
-    const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-    const [currentDate, setCurrentDate] = useState(new Date());
-
-    useEffect(() => {
-        const fetchLocation = async () => {
-            try {
-                const perm = await Geolocation.checkPermissions();
-                if (perm.location !== 'granted') {
-                    await Geolocation.requestPermissions();
-                }
-                const position = await Geolocation.getCurrentPosition();
-                setCoords({
-                    lat: position.coords.latitude,
-                    lng: position.coords.longitude,
-                });
-            } catch (err) {
-                console.error("Location error:", err);
-                // Fallback: Use Karachi coordinates as default if denied
-                setCoords({ lat: 24.8607, lng: 67.0011 });
-            }
-        };
-        fetchLocation();
-    }, []);
-
+    const mounted = useMounted();
+    const [currentDate, setCurrentDate] = useState(() => new Date());
     const targetMonth = currentDate.getMonth() + 1;
     const targetYear = currentDate.getFullYear();
-
-    const { data, isLoading } = useQuery({
-        queryKey: ["calendar", coords?.lat, coords?.lng, targetMonth, targetYear],
-        queryFn: () => getPrayerCalendar(coords!.lat, coords!.lng, 1, 1, targetMonth, targetYear),
-        enabled: !!coords,
-    });
+    // Worked out on the device: no location, account or connection needed.
+    const days = useMemo(() => Array.from({ length: new Date(targetYear, targetMonth, 0).getDate() }, (_, i) => {
+        const hijri = toHijri(new Date(targetYear, targetMonth - 1, i + 1, 12));
+        const event = ISLAMIC_EVENTS.find((e) => e.month === hijri.month && e.day === hijri.day);
+        return { day: i + 1, hijri, event, white: hijri.day >= 13 && hijri.day <= 15 && !(hijri.month === 12 && hijri.day === 13) };
+    }), [targetMonth, targetYear]);
 
     const handlePrevMonth = () => {
         setCurrentDate(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
@@ -64,13 +41,13 @@ export default function CalendarPage() {
         return firstDay.getDay(); // 0 (Sun) to 6 (Sat)
     }, [targetMonth, targetYear]);
 
-    const hijriMonthEn = data?.data[0]?.date.hijri.month.en;
-    const hijriYear = data?.data[0]?.date.hijri.year;
+    const first = days[0].hijri;
+    const last = days[days.length - 1].hijri;
+    const hijriTitle = first.month === last.month ? `${HIJRI_MONTHS[first.month - 1]} ${first.year} AH` : `${HIJRI_MONTHS[first.month - 1]} to ${HIJRI_MONTHS[last.month - 1]} ${last.year} AH`;
 
-    const isToday = (dayStr: string) => {
+    const isToday = (day: number) => {
         const today = new Date();
-        const d = parseInt(dayStr);
-        return today.getDate() === d && today.getMonth() === currentDate.getMonth() && today.getFullYear() === currentDate.getFullYear();
+        return today.getDate() === day && today.getMonth() === currentDate.getMonth() && today.getFullYear() === currentDate.getFullYear();
     };
 
     return (
@@ -83,18 +60,11 @@ export default function CalendarPage() {
                         Islamic Calendar
                     </h1>
                     <p className="text-muted-foreground max-w-2xl mx-auto">
-                        A dual-calendar view synchronized with your location for accurate Hijri and Gregorian dates.
+                        Hijri and Gregorian dates side by side, with the days worth preparing for.
                     </p>
                 </div>
 
-                {!coords ? (
-                    <Card className="max-w-4xl mx-auto bg-card/50 backdrop-blur-sm border-primary/10">
-                        <CardContent className="p-12 text-center space-y-4">
-                            <MapPin className="h-12 w-12 text-primary/40 mx-auto animate-pulse" />
-                            <p className="text-muted-foreground">Initializing location-aware calendar...</p>
-                        </CardContent>
-                    </Card>
-                ) : (
+                {!mounted ? <div className="min-h-screen" /> : (
                     <div className="max-w-4xl mx-auto space-y-6">
                         <Card className="bg-card/70 backdrop-blur-xl border-primary/10 shadow-2xl overflow-hidden rounded-[2rem]">
                             <CardHeader className="bg-primary/5 border-b border-primary/5 flex flex-col md:flex-row items-center justify-between py-8 px-8 gap-4">
@@ -109,15 +79,15 @@ export default function CalendarPage() {
                                     </div>
                                     <p className="text-md text-muted-foreground font-semibold flex items-center justify-center md:justify-start gap-2">
                                         <Sparkles className="h-4 w-4 text-secondary" />
-                                        {hijriMonthEn ? `${hijriMonthEn} ${hijriYear} AH` : 'Calculating Hijri...'}
+                                        {hijriTitle}
                                     </p>
                                 </div>
                                 <div className="flex items-center gap-3 bg-white/20 p-2 rounded-2xl backdrop-blur-sm border border-white/30 shadow-lg">
-                                    <Button variant="ghost" size="icon" onClick={handlePrevMonth} className="h-12 w-12 rounded-xl hover:bg-primary/10">
+                                    <Button variant="ghost" size="icon" onClick={handlePrevMonth} aria-label="Previous month" className="h-12 w-12 rounded-xl hover:bg-primary/10">
                                         <ChevronLeft className="h-6 w-6 text-primary" />
                                     </Button>
                                     <div className="w-px h-8 bg-primary/10" />
-                                    <Button variant="ghost" size="icon" onClick={handleNextMonth} className="h-12 w-12 rounded-xl hover:bg-primary/10">
+                                    <Button variant="ghost" size="icon" onClick={handleNextMonth} aria-label="Next month" className="h-12 w-12 rounded-xl hover:bg-primary/10">
                                         <ChevronRight className="h-6 w-6 text-primary" />
                                     </Button>
                                 </div>
@@ -131,90 +101,29 @@ export default function CalendarPage() {
                                     ))}
 
                                     {/* Empty slots for previous month offset */}
-                                    {isLoading ? (
-                                        [...Array(42)].map((_, i) => (
-                                            <Skeleton key={`skeleton-${i}`} className="h-20 w-full rounded-2xl bg-muted/50" />
-                                        ))
-                                    ) : (
-                                        <>
-                                            {[...Array(firstDayOffset)].map((_, i) => (
-                                                <div key={`offset-${i}`} className="h-20 md:h-28 opacity-20" />
-                                            ))}
-
-                                            {data?.data.map((day, idx) => {
-                                                const active = isToday(day.date.readable.split(' ')[0]);
-
-                                                return (
-                                                    <div
-                                                        key={idx}
-                                                        className={cn(
-                                                            "relative group bg-white/40 h-20 md:h-28 rounded-2xl p-3 flex flex-col justify-between transition-all duration-500 border-2",
-                                                            active
-                                                                ? "border-primary bg-primary/[0.03] shadow-xl scale-[1.02] z-10"
-                                                                : "border-transparent hover:border-primary/20 hover:bg-white/60"
-                                                        )}
-                                                    >
-                                                        <div className="flex justify-between items-start">
-                                                            <span className={cn(
-                                                                "text-xl font-black transition-colors",
-                                                                active ? "text-primary" : "text-foreground group-hover:text-primary"
-                                                            )}>
-                                                                {day.date.readable.split(' ')[0].replace(/^0/, '')}
-                                                            </span>
-                                                            <div className={cn(
-                                                                "h-6 w-6 rounded-lg flex items-center justify-center text-[10px] font-bold transition-all",
-                                                                active ? "bg-primary text-white" : "bg-primary/5 text-primary/60 group-hover:bg-primary/10"
-                                                            )}>
-                                                                {day.date.hijri.day.replace(/^0/, '')}
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="space-y-0.5">
-                                                            <div className={cn(
-                                                                "text-[8px] uppercase font-black tracking-widest truncate",
-                                                                active ? "text-primary/70" : "text-muted-foreground/60"
-                                                            )}>
-                                                                {day.date.hijri.month.en}
-                                                            </div>
-                                                            {active && <div className="h-1 w-1 rounded-full bg-primary animate-pulse mx-auto" />}
-                                                        </div>
-                                                    </div>
-                                                )
-                                            })}
-                                        </>
-                                    )}
+                                    {[...Array(firstDayOffset)].map((_, i) => <div key={`offset-${i}`} />)}
+                                    {days.map(({ day, hijri, event, white }) => {
+                                        const active = isToday(day);
+                                        return (
+                                            <div key={day} aria-current={active ? "date" : undefined} title={event?.name ?? (white ? "White day: recommended fast" : undefined)}
+                                                className={cn("flex min-h-16 flex-col justify-between rounded-xl border-2 bg-card p-1.5 md:min-h-24 md:p-3", active ? "border-primary" : "border-transparent", event ? "bg-secondary/40" : white && "bg-primary/10")}>
+                                                <span className="flex items-start justify-between">
+                                                    <span className={cn("text-base font-bold md:text-xl", active ? "text-primary" : "text-foreground")}>{day}</span>
+                                                    <span className="text-xs font-bold text-primary">{hijri.day}</span>
+                                                </span>
+                                                <span className="hidden text-xs font-semibold leading-tight text-foreground md:block">{event?.name ?? (white ? "White day" : hijri.day === 1 ? HIJRI_MONTHS[hijri.month - 1] : "")}</span>
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             </CardContent>
                         </Card>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <Card className="bg-card/40 backdrop-blur-md border-primary/10 rounded-[2rem] p-6 shadow-sm">
-                                <CardContent className="p-0 flex items-start gap-4">
-                                    <div className="p-3 bg-primary/10 rounded-2xl shadow-inner">
-                                        <Info className="h-6 w-6 text-primary" />
-                                    </div>
-                                    <div className="space-y-1">
-                                        <h4 className="font-serif font-bold text-primary">Calculation Note</h4>
-                                        <p className="text-xs text-muted-foreground leading-relaxed">
-                                            Islamic dates are calculated using the <strong>Umm al-Qura</strong> system. Actual sighting of the crescent moon may result in a 1-2 day variance in your local region.
-                                        </p>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                            <Card className="bg-card/40 backdrop-blur-md border-primary/10 rounded-[2rem] p-6 shadow-sm">
-                                <CardContent className="p-0 flex items-start gap-4">
-                                    <div className="p-3 bg-secondary/10 rounded-2xl shadow-inner">
-                                        <CalendarIcon className="h-6 w-6 text-secondary" />
-                                    </div>
-                                    <div className="space-y-1">
-                                        <h4 className="font-serif font-bold text-primary">Spiritual Milestones</h4>
-                                        <p className="text-xs text-muted-foreground leading-relaxed">
-                                            Significant days like the white days (<em>Ayyam al-Bid</em>) and major festivals are dynamically calculated based on these astronomical sightings.
-                                        </p>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </div>
+                        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+                            <li className="flex items-center gap-2"><span aria-hidden className="h-4 w-4 rounded bg-secondary/60" /> Special day</li>
+                            <li className="flex items-center gap-2"><span aria-hidden className="h-4 w-4 rounded bg-primary/20" /> White days (13th to 15th), a recommended fast</li>
+                        </ul>
+                        <section className="pt-6"><h2 className="mb-4 font-serif text-2xl font-bold text-primary">Coming up</h2><UpcomingDates limit={7} /></section>
                     </div>
                 )}
             </main>
@@ -223,5 +132,3 @@ export default function CalendarPage() {
         </div>
     );
 }
-
-import { Sparkles } from "lucide-react";

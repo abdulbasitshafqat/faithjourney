@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/hooks/use-toast";
 import { useState, useRef } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Share2, Maximize2, Minimize2 } from "lucide-react";
@@ -56,7 +57,7 @@ export function WonderCard({ wonder, index }: WonderCardProps) {
         const text = `"${wonder.title}"\n\n${wonder.verse_arabic}\n${wonder.verse_reference}\n\nScientific Miracle: ${wonder.scientific_fact}\n\nDiscover more at FaithJourney.pro`;
         navigator.clipboard.writeText(text);
         // Could add toast here if toast is available, but simple alert or silent copy works for MVP
-        alert("Copied to clipboard!");
+        toast({ title: "Copied" });
     };
 
     return (

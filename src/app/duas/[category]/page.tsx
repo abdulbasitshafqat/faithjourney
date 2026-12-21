@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
     const label = category.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 
     return {
-        title: `${label} Duas`,
+        title: { absolute: `${label} Duas | Faith Journey` },
         description: `Read authentic ${label.toLowerCase()} duas in Arabic with English translations.`,
         alternates: { canonical: `/duas/${category}` },
     };

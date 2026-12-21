@@ -19,6 +19,8 @@ import {
 import { CALCULATION_METHODS } from "@/lib/api/prayer-times";
 import { useMounted } from "@/hooks/use-mounted";
 import Link from "next/link";
+import { refreshAlerts } from "@/lib/prayer-alerts";
+import { APP_VERSION, feedbackMailto } from "@/lib/beta";
 
 function readSavedSetting(key: string, fallback: string) {
     if (typeof window === "undefined") return fallback;
@@ -26,18 +28,19 @@ function readSavedSetting(key: string, fallback: string) {
 }
 
 export default function SettingsPage() {
-    const { setTheme, theme } = useTheme();
+    const { setTheme, resolvedTheme } = useTheme();
     const mounted = useMounted();
 
     // Settings state
-    const [language, setLanguage] = useState(() => readSavedSetting("fj_language", "en"));
+    const [translation, setTranslation] = useState(() => readSavedSetting("fj_translation", "both"));
     const [timeFormat, setTimeFormat] = useState(() => readSavedSetting("fj_timeFormat", "12h"));
-    const [method, setMethod] = useState(() => readSavedSetting("fj_method", "1"));
+    const [method, setMethod] = useState(() => readSavedSetting("fj_method", "0"));
     const [school, setSchool] = useState(() => readSavedSetting("fj_school", "1"));
 
     // Save helpers
     const saveSetting = (key: string, value: string | boolean) => {
         localStorage.setItem(`fj_${key}`, value.toString());
+        if (key === "method" || key === "school") void refreshAlerts().catch(() => undefined);
     };
 
     if (!mounted) return null;
@@ -77,7 +80,7 @@ export default function SettingsPage() {
                                 <Switch
                                     id="dark-mode"
                                     aria-label="Dark mode"
-                                    checked={theme === 'dark'}
+                                    checked={resolvedTheme === 'dark'}
                                     onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')}
                                 />
                             </div>
@@ -123,36 +126,25 @@ export default function SettingsPage() {
                         </CardContent>
                     </Card>
 
-                    {/* Language & Region */}
+                    {/* Quran & prayer times */}
                     <Card className="bg-card/50 backdrop-blur-sm border-primary/10 overflow-hidden">
                         <CardHeader className="bg-primary/5 border-b border-primary/5">
                             <CardTitle className="font-serif text-xl flex items-center gap-2">
                                 <Globe className="h-5 w-5 text-primary" />
-                                Language & Region
+                                Quran & prayer times
                             </CardTitle>
-                            <CardDescription>Set your preferred language and calculation methods.</CardDescription>
+                            <CardDescription>Translation, clock and calculation.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6 pt-6">
-                            {/* Language */}
+                            {/* Quran translation */}
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <div className="space-y-0.5">
-                                    <Label htmlFor="primary-language" className="text-base">Primary Language</Label>
-                                    <p className="text-sm text-muted-foreground">
-                                        App interface and translation language.
-                                    </p>
+                                    <Label htmlFor="translation" className="text-base">Quran translation</Label>
+                                    <p className="text-sm text-muted-foreground">What you see under each ayah.</p>
                                 </div>
-                                <Select value={language} onValueChange={(v) => {
-                                    setLanguage(v);
-                                    saveSetting("language", v);
-                                }}>
-                                    <SelectTrigger id="primary-language" aria-label="Primary language" className="min-h-11 w-full sm:w-[180px]">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="en">English</SelectItem>
-                                        <SelectItem value="ur">Urdu (اردو)</SelectItem>
-                                        <SelectItem value="ar">Arabic (العربية)</SelectItem>
-                                    </SelectContent>
+                                <Select value={translation} onValueChange={(v) => { setTranslation(v); saveSetting("translation", v); }}>
+                                    <SelectTrigger id="translation" className="min-h-11 w-full sm:w-[180px]"><SelectValue /></SelectTrigger>
+                                    <SelectContent><SelectItem value="both">English and Urdu</SelectItem><SelectItem value="en">English</SelectItem><SelectItem value="ur">Urdu (اردو)</SelectItem><SelectItem value="none">Arabic only</SelectItem></SelectContent>
                                 </Select>
                             </div>
 
@@ -229,7 +221,7 @@ export default function SettingsPage() {
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="1">Hanafi</SelectItem>
-                                        <SelectItem value="0">Shafi / Maliki</SelectItem>
+                                        <SelectItem value="0">Shafi&apos;i, Maliki, Hanbali</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -250,6 +242,9 @@ export default function SettingsPage() {
                             </Button>
                             <Button asChild variant="destructive">
                                 <Link href="/account-deletion">Delete Account</Link>
+                            </Button>
+                            <Button asChild variant="outline">
+                                <a href={feedbackMailto(`Feedback on Faith Journey ${APP_VERSION}`, "What I was doing:\nWhat happened:\nWhat I expected:\nPhone model:\n")}>Send feedback</a>
                             </Button>
                         </CardContent>
                     </Card>

@@ -6,7 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Compass as CompassIcon, Navigation2, Sparkles, LocateFixed, Info, AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Geolocation } from '@capacitor/geolocation';
-import { useToast } from "@/hooks/use-toast";
+import { Capacitor } from "@capacitor/core";
+import Link from "next/link";
+import { getSavedLocation } from "@/lib/location";
 import { cn } from "@/lib/utils";
 
 interface ExtendedWindow extends Window {
@@ -16,7 +18,6 @@ interface ExtendedWindow extends Window {
 }
 
 export function Compass() {
-    const { toast } = useToast();
     const [heading, setHeading] = useState<number>(0); // Magnetic North
     const [qiblaAngle, setQiblaAngle] = useState<number | null>(null); // Angle from North to Makkah
     const [error, setError] = useState<string | null>(null);
@@ -24,66 +25,30 @@ export function Compass() {
     const [permissionGranted, setPermissionGranted] = useState(false);
     const [isManualRotation, setIsManualRotation] = useState(false);
 
+    const [approximate, setApproximate] = useState<string | null>(null);
+
     const fetchLocation = useCallback(async () => {
+        const show = (lat: number, lng: number) => { setLocation({ lat, lng }); setQiblaAngle(calculateQibla(lat, lng)); };
         try {
-            let latitude, longitude;
-            const isNative = typeof window !== 'undefined' && (window as any).Capacitor?.isNativePlatform();
-            
-            if (isNative) {
-                const perm = await Geolocation.checkPermissions();
-                if (perm.location !== 'granted') {
-                    const req = await Geolocation.requestPermissions();
-                    if (req.location !== 'granted') {
-                        throw new Error("Location permission denied.");
-                    }
-                }
-
-                const position = await Geolocation.getCurrentPosition({
-                    enableHighAccuracy: true,
-                    timeout: 10000
-                });
-                latitude = position.coords.latitude;
-                longitude = position.coords.longitude;
+            let coords: { latitude: number; longitude: number };
+            if (Capacitor.isNativePlatform()) {
+                let permission = await Geolocation.checkPermissions();
+                if (permission.location !== "granted" && permission.coarseLocation !== "granted") permission = await Geolocation.requestPermissions();
+                if (permission.location !== "granted" && permission.coarseLocation !== "granted") throw new Error("Location permission denied.");
+                coords = (await Geolocation.getCurrentPosition({ timeout: 12000 })).coords;
             } else {
-                // Browser Native Geolocation Fallback
-                if (typeof navigator !== 'undefined' && navigator.geolocation) {
-                    const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
-                        navigator.geolocation.getCurrentPosition(resolve, reject, {
-                            enableHighAccuracy: true,
-                            timeout: 8000
-                        });
-                    });
-                    latitude = pos.coords.latitude;
-                    longitude = pos.coords.longitude;
-                } else {
-                    // Default to Karachi, Pakistan coordinates if no geolocation is available
-                    latitude = 24.8607;
-                    longitude = 67.0011;
-                    toast({
-                        title: "Default Location Used",
-                        description: "Could not retrieve GPS. Calculating Qibla from Karachi, Pakistan."
-                    });
-                }
+                coords = (await new Promise<GeolocationPosition>((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 12000 }))).coords;
             }
-
-            setLocation({ lat: latitude, lng: longitude });
-            const qiblaDir = calculateQibla(latitude, longitude);
-            setQiblaAngle(qiblaDir);
+            show(coords.latitude, coords.longitude);
+            setApproximate(null);
         } catch (err) {
-            console.error("Location error:", err);
-            // Default fallback instead of hard error screen
-            const fallbackLat = 24.8607;
-            const fallbackLng = 67.0011;
-            setLocation({ lat: fallbackLat, lng: fallbackLng });
-            const qiblaDir = calculateQibla(fallbackLat, fallbackLng);
-            setQiblaAngle(qiblaDir);
-            
-            toast({
-                title: "Default Location Set",
-                description: "GPS blocked or unavailable. Falling back to default coordinates."
-            });
+            // A wrong city gives a wrong Qibla, so say clearly which place this bearing is for.
+            console.warn("Qibla is using the saved city.", err);
+            const saved = getSavedLocation();
+            show(saved.lat, saved.lng);
+            setApproximate(saved.source === "device" ? null : saved.name);
         }
-    }, [toast]);
+    }, []);
 
     useEffect(() => {
         fetchLocation();
@@ -183,6 +148,16 @@ export function Compass() {
 
     return (
         <div className="w-full max-w-md mx-auto space-y-6">
+            {approximate && (
+                <div role="alert" className="rounded-2xl border-2 border-secondary bg-secondary/20 p-5">
+                    <p className="text-lg font-bold text-foreground">This direction is for {approximate}.</p>
+                    <p className="mt-1 leading-relaxed text-foreground/85">We could not read your location. If you are somewhere else, it will be wrong.</p>
+                    <div className="mt-4 flex flex-wrap gap-3">
+                        <Button className="min-h-11 rounded-xl" onClick={() => void fetchLocation()}>Use my location</Button>
+                        <Button asChild variant="outline" className="min-h-11 rounded-xl"><Link href="/prayer-times">Change city</Link></Button>
+                    </div>
+                </div>
+            )}
             <Card className={cn(
                 "relative overflow-hidden transition-all duration-700 bg-card/90 backdrop-blur-3xl border-primary/10 rounded-[3rem] shadow-2xl",
                 isAligned && "ring-8 ring-primary/20 shadow-[0_0_60px_rgba(var(--primary),0.2)]"
@@ -197,15 +172,15 @@ export function Compass() {
                     <div className="flex flex-col items-center gap-2 mb-4">
                         <div className="flex items-center justify-center gap-2 bg-primary/5 w-fit mx-auto px-5 py-2 rounded-full border border-primary/10">
                             <LocateFixed className="h-3.5 w-3.5 text-primary" />
-                            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-primary/80">Sensor Fusion v2.0</span>
+                            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-primary/80">Qibla</span>
                         </div>
                         {location && (
                             <span className="text-[10px] font-mono font-bold text-primary bg-primary/10 px-3 py-1 rounded-md border border-primary/10 animate-in fade-in slide-in-from-top-1">
-                                GPS: {location.lat.toFixed(5)}°, {location.lng.toFixed(5)}°
+                                {location.lat.toFixed(5)}°, {location.lng.toFixed(5)}°
                             </span>
                         )}
                     </div>
-                    <CardTitle className="text-5xl font-serif font-black text-primary tracking-tighter">Kaaba Finder</CardTitle>
+                    <CardTitle className="text-5xl font-serif font-black text-primary tracking-tighter">Find the Kaaba</CardTitle>
                     <CardDescription className="text-sm font-bold text-muted-foreground/60 max-w-[280px] mx-auto mt-2 leading-relaxed">
                         Hold your phone <span className="text-primary italic">flat</span> and stay away from metallic objects.
                     </CardDescription>
@@ -216,12 +191,12 @@ export function Compass() {
                         <div className="bg-destructive/5 p-8 rounded-[2.5rem] border border-destructive/20 text-center space-y-6 animate-in fade-in zoom-in duration-500">
                             <AlertCircle className="h-16 w-16 text-destructive mx-auto opacity-50" />
                             <div className="space-y-2">
-                                <p className="text-destructive font-black text-xl font-serif tracking-tight">Technical Hindrance</p>
+                                <p className="text-destructive font-black text-xl font-serif tracking-tight">The compass is blocked</p>
                                 <p className="text-destructive/80 font-medium text-sm leading-relaxed">{error}</p>
                             </div>
                             <Button onClick={() => window.location.reload()} variant="destructive" className="h-14 w-full rounded-2xl font-bold shadow-xl">
                                 <RefreshCw className="mr-2 h-5 w-5" />
-                                Re-Initialize App
+                                Try again
                             </Button>
                         </div>
                     ) : !qiblaAngle ? (
@@ -231,8 +206,8 @@ export function Compass() {
                                 <CompassIcon className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-10 w-10 text-primary/30" />
                             </div>
                             <div className="space-y-1 text-center">
-                                <p className="text-xs font-black uppercase tracking-[0.3em] text-primary animate-pulse">Scanning Satellites</p>
-                                <p className="text-[10px] font-bold text-muted-foreground italic">Fetching high-precision coordinates...</p>
+                                <p className="text-xs font-black uppercase tracking-[0.3em] text-primary animate-pulse">Finding your location</p>
+                                <p className="text-[10px] font-bold text-muted-foreground italic">This can take a few seconds</p>
                             </div>
                         </div>
                     ) : !permissionGranted ? (
@@ -263,11 +238,11 @@ export function Compass() {
                         <div className="relative py-12 flex flex-col items-center">
                             {/* ALIGNMENT HALO */}
                             <div className={cn(
-                                "absolute w-[300px] h-[300px] rounded-full blur-[80px] transition-all duration-1000",
+                                "absolute h-[220px] w-[220px] rounded-full blur-[80px] transition-all duration-1000",
                                 isAligned ? "bg-primary/30 opacity-100 scale-125" : "bg-primary/5 opacity-40 scale-100"
                             )} />
 
-                            <div className="relative w-80 h-80">
+                            <div className="relative h-56 w-56 sm:h-80 sm:w-80">
                                 {/* Fixed Compass Housing */}
                                 <div className="absolute inset-0 border-[2px] border-primary/10 rounded-full" />
                                 <div className="absolute inset-4 border-[1px] border-primary/5 rounded-full" />
@@ -287,10 +262,10 @@ export function Compass() {
                                     style={{ transform: `rotate(${-heading}deg)` }}
                                 >
                                     {/* Major Cardinals */}
-                                    <div className="absolute top-10 left-1/2 -translate-x-1/2 text-2xl font-serif font-black text-primary/80">N</div>
-                                    <div className="absolute bottom-10 left-1/2 -translate-x-1/2 text-2xl font-serif font-black text-primary/30">S</div>
-                                    <div className="absolute left-10 top-1/2 -translate-y-1/2 text-2xl font-serif font-black text-primary/30">W</div>
-                                    <div className="absolute right-10 top-1/2 -translate-y-1/2 text-2xl font-serif font-black text-primary/30">E</div>
+                                    <div className="absolute top-4 left-1/2 sm:top-10 -translate-x-1/2 text-2xl font-serif font-black text-primary/80">N</div>
+                                    <div className="absolute bottom-4 left-1/2 sm:bottom-10 -translate-x-1/2 text-2xl font-serif font-black text-primary/30">S</div>
+                                    <div className="absolute left-4 top-1/2 sm:left-10 -translate-y-1/2 text-2xl font-serif font-black text-primary/30">W</div>
+                                    <div className="absolute right-4 top-1/2 sm:right-10 -translate-y-1/2 text-2xl font-serif font-black text-primary/30">E</div>
 
                                     {/* Qibla Marker on Rotation Dial */}
                                     <div
@@ -307,8 +282,8 @@ export function Compass() {
                                                 </div>
                                             </div>
                                             <div className={cn(
-                                                "w-1.5 h-32 bg-gradient-to-t from-transparent via-primary/20 to-primary transition-all duration-700 mt-4",
-                                                isAligned ? "opacity-100 h-40" : "opacity-40"
+                                                "w-1.5 h-20 sm:h-32 bg-gradient-to-t from-transparent via-primary/20 to-primary transition-all duration-700 mt-4",
+                                                isAligned ? "opacity-100" : "opacity-40"
                                             )} />
                                         </div>
                                     </div>
@@ -343,8 +318,8 @@ export function Compass() {
                                 isAligned ? "bg-primary text-white border-primary" : "bg-white/40 dark:bg-white/5 text-primary border-primary/5"
                             )}>
                                 <p className={cn("text-[10px] font-black uppercase mb-2 tracking-[0.2em]", isAligned ? "text-white/60" : "text-muted-foreground/70")}>Guidance</p>
-                                <p className="text-xl font-serif font-black tracking-tight italic leading-tight">
-                                    {isAligned ? "Aligned with Makkah" : "Turn towards Sparkle"}
+                                <p className="text-base font-bold leading-tight">
+                                    {isAligned ? "Aligned with Makkah" : "Turn until the marker is at the top"}
                                 </p>
                             </div>
                         </div>
@@ -365,7 +340,7 @@ export function Compass() {
                                 className="w-full h-2 bg-primary/10 rounded-lg appearance-none cursor-pointer accent-primary focus:outline-none"
                             />
                             <p className="text-[10px] font-bold text-muted-foreground/60 text-center leading-relaxed">
-                                Drag the slider to rotate the compass and find the correct Qibla bearing relative to your position!
+                                This device has no compass. Use the bearing above with a map or a compass, or drag to rotate the dial.
                             </p>
                         </div>
                     )}

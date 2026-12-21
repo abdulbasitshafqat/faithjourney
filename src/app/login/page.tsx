@@ -25,19 +25,12 @@ export default function LoginPage() {
                         </div>
                         <CardTitle className="text-3xl font-serif font-bold text-primary">Welcome Back</CardTitle>
                         <CardDescription className="text-base text-muted-foreground">
-                            Sign in to sync your bookmarks, track your progress, and continue your spiritual journey across devices.
+                            Sign in to bookmark hadith and duas and to continue reading on another device. Everything else works without an account.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6 pt-6">
                         <LoginButton className="w-full h-14 text-lg font-medium shadow-md transition-all hover:scale-[1.02]" />
-                        <div className="relative">
-                            <div className="absolute inset-0 flex items-center">
-                                <span className="w-full border-t" />
-                            </div>
-                            <div className="relative flex justify-center text-xs uppercase">
-                                <span className="bg-background px-2 text-muted-foreground">Or</span>
-                            </div>
-                        </div>
+                        <Button asChild variant="ghost" className="min-h-11 w-full"><Link href="/auth">Use email and password instead</Link></Button>
                         <p className="text-xs text-center text-muted-foreground leading-relaxed px-4">
                             By signing in, you agree to our Terms of Service and Privacy Policy. We never post anything to your social accounts.
                         </p>

@@ -2,21 +2,21 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Home, BookOpen, Clock, Heart, Menu } from "lucide-react";
+import { Home, BookOpen, Clock, ListChecks, LayoutGrid } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function BottomNav() {
     const pathname = usePathname();
 
     // Hide on auth pages
-    if (pathname.startsWith("/auth")) return null;
+    if (pathname.startsWith("/auth") || pathname.startsWith("/login")) return null;
 
     const links = [
         { name: "Home", href: "/", icon: Home },
         { name: "Quran", href: "/quran", icon: BookOpen },
         { name: "Prayer", href: "/prayer-times", icon: Clock },
-        { name: "Duas", href: "/duas", icon: Heart },
-        { name: "More", href: "/settings", icon: Menu },
+        { name: "Journey", href: "/journey", icon: ListChecks },
+        { name: "More", href: "/explore", icon: LayoutGrid },
     ];
 
     return (
@@ -40,7 +40,7 @@ export function BottomNav() {
                                     isActive ? "bg-primary/10 translate-y-[-2px]" : "bg-transparent"
                                 )}
                             >
-                                <link.icon className={cn("h-6 w-6", isActive && "fill-current")} />
+                                <link.icon className="h-6 w-6" />
                             </div>
                             <span className="text-[11px] font-semibold opacity-85">{link.name}</span>
                         </Link>

@@ -13,8 +13,7 @@ export default function PrayerTimesPage() {
                         Prayer Times
                     </h1>
                     <p className="text-muted-foreground max-w-2xl mx-auto">
-                        Accurate prayer timings calculated based on your precise location.
-                        May your prayers be accepted.
+                        For your city or your exact location, with adhan alerts for the prayers you choose.
                     </p>
                 </div>
 

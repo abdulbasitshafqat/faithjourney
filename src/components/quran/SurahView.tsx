@@ -7,8 +7,8 @@ import { getSurahDetails, getAyahs } from "@/lib/api/quran";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { Play, Pause, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Play, Pause, ChevronLeft, ChevronRight, Share2 } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { useFontSize } from "@/components/providers/FontSizeProvider";
@@ -19,12 +19,16 @@ interface SurahViewProps {
     id: number;
 }
 
-import { motion } from "framer-motion";
 import { useProgress } from "@/hooks/useProgress";
 import { TafseerDrawer } from "./TafseerDrawer";
 import { Ayah } from "@/lib/api/quran";
 
 import { useAudioPlayer } from "@/components/providers/AudioPlayerContext";
+import { shareText } from "@/lib/share";
+import { scrollToSettled } from "@/lib/scroll";
+
+type TranslationChoice = "both" | "en" | "ur" | "none";
+const clean = (text: string) => text.replace(/<sup.*?<\/sup>/g, "");
 
 export default function SurahView({ id }: SurahViewProps) {
     const { updateProgress } = useProgress();
@@ -33,12 +37,12 @@ export default function SurahView({ id }: SurahViewProps) {
     const [selectedAyahForTafseer, setSelectedAyahForTafseer] = useState<Ayah | null>(null);
     const [isTafseerOpen, setIsTafseerOpen] = useState(false);
 
-    const { data: surah, isLoading: isSurahLoading } = useQuery({
+    const { data: surah, isLoading: isSurahLoading, refetch: refetchSurah } = useQuery({
         queryKey: ["surah", id],
         queryFn: () => getSurahDetails(id),
     });
 
-    const { data: ayahs, isLoading: isAyahsLoading } = useQuery({
+    const { data: ayahs, isLoading: isAyahsLoading, refetch: refetchAyahs } = useQuery({
         queryKey: ["ayahs", id],
         queryFn: () => getAyahs(id),
     });
@@ -57,12 +61,46 @@ export default function SurahView({ id }: SurahViewProps) {
 
     const { fontSize } = useFontSize();
     const [jumpAyah, setJumpAyah] = useState("");
+    const [translation, setTranslation] = useState<TranslationChoice>("both");
+    const [showTransliteration, setShowTransliteration] = useState(true);
+    const list = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        /* eslint-disable react-hooks/set-state-in-effect */
+        const saved = localStorage.getItem("fj_translation");
+        if (saved === "en" || saved === "ur" || saved === "none") setTranslation(saved);
+        setShowTransliteration(localStorage.getItem("fj_transliteration") !== "off");
+        /* eslint-enable react-hooks/set-state-in-effect */
+    }, []);
+
+    // Open at the linked ayah, for example from Continue reading or a source link.
+    useEffect(() => {
+        if (!ayahs?.length || !/^#ayah-\d+-\d+$/.test(window.location.hash)) return;
+        return scrollToSettled(window.location.hash.slice(1));
+    }, [ayahs]);
+
+    // One observer for the whole surah. The ayah nearest the middle of the screen is where the reader is.
+    useEffect(() => {
+        if (!ayahs?.length || !list.current) return;
+        // Give the page time to settle, so just opening a surah does not overwrite the saved place.
+        let current = 0;
+        let settled = false;
+        const timer = setTimeout(() => { settled = true; if (current) updateProgress(id, current); }, 6000);
+        const observer = new IntersectionObserver((entries) => {
+            const visible = entries.find((entry) => entry.isIntersecting);
+            if (!visible) return;
+            current = Number((visible.target as HTMLElement).dataset.ayah);
+            if (settled) updateProgress(id, current);
+        }, { rootMargin: "-45% 0px -45% 0px" });
+        list.current.querySelectorAll("[data-ayah]").forEach((el) => observer.observe(el));
+        return () => { clearTimeout(timer); observer.disconnect(); };
+    }, [ayahs, id, updateProgress]);
 
     const handleJump = (e: React.FormEvent) => {
         e.preventDefault();
         const element = document.getElementById(`ayah-${id}-${jumpAyah}`);
         if (element) {
-            element.scrollIntoView({ behavior: "smooth", block: "center" });
+            scrollToSettled(element.id);
             setJumpAyah("");
         }
     };
@@ -93,7 +131,16 @@ export default function SurahView({ id }: SurahViewProps) {
         );
     }
 
-    if (!surah || !ayahs) return null;
+    if (!surah || !ayahs) return (
+        <div className="min-h-screen flex flex-col bg-background font-sans">
+            <Header />
+            <main className="container mx-auto max-w-xl flex-grow px-4 py-32 text-center">
+                <h1 className="font-serif text-3xl font-bold text-primary">This surah could not load</h1>
+                <p className="mt-3 text-muted-foreground">Check your connection. Surahs you have opened before stay available offline.</p>
+                <Button className="mt-6 min-h-11 rounded-xl" onClick={() => { void refetchSurah(); void refetchAyahs(); }}>Try again</Button>
+            </main>
+        </div>
+    );
 
     return (
         <div className="min-h-screen flex flex-col bg-background font-sans pt-16">
@@ -113,7 +160,7 @@ export default function SurahView({ id }: SurahViewProps) {
                             <ChevronLeft className="h-5 w-5" />
                         </Button>
                         <div className="text-center">
-                            <h2 className="font-serif font-bold text-lg">{surah.name_simple}</h2>
+                            <h1 className="font-serif font-bold text-lg">{surah.name_simple}</h1>
                             <p className="text-xs text-muted-foreground">{surah.translated_name.name}</p>
                         </div>
                         <Button
@@ -128,7 +175,7 @@ export default function SurahView({ id }: SurahViewProps) {
                     </div>
 
                     {/* Fast Jump */}
-                    <form onSubmit={handleJump} className="hidden md:flex items-center space-x-2">
+                    <form onSubmit={handleJump} className="flex items-center space-x-2">
                         <span className="text-sm font-medium whitespace-nowrap hidden md:inline">Quick Jump:</span>
                         <Input
                             type="number"
@@ -196,7 +243,17 @@ export default function SurahView({ id }: SurahViewProps) {
                     </div>
                 )}
 
-                <div className="space-y-6 max-w-4xl mx-auto">
+                <div className="mx-auto mb-6 flex max-w-4xl flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-foreground">
+                    <label className="flex min-h-11 items-center gap-2">Translation
+                        <select value={translation} onChange={(e) => { const v = e.target.value as TranslationChoice; setTranslation(v); localStorage.setItem("fj_translation", v); }} className="min-h-11 rounded-lg border border-input bg-background px-3">
+                            <option value="both">English and Urdu</option><option value="en">English</option><option value="ur">Urdu</option><option value="none">Arabic only</option>
+                        </select>
+                    </label>
+                    <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={showTransliteration} onChange={(e) => { setShowTransliteration(e.target.checked); localStorage.setItem("fj_transliteration", e.target.checked ? "on" : "off"); }} className="h-5 w-5 accent-primary" /> Transliteration</label>
+                    <span className="font-normal text-muted-foreground">Tap an ayah for tafsir.</span>
+                </div>
+
+                <div ref={list} className="space-y-6 max-w-4xl mx-auto">
                     {ayahs.map((ayah) => {
                         // 20: English, 54/234: Urdu
                         const englishTranslation = ayah.translations?.find(t => t.resource_id === 20)?.text;
@@ -205,20 +262,11 @@ export default function SurahView({ id }: SurahViewProps) {
                         const isAyahActive = activeVerseKey === ayah.verse_key;
 
                         return (
-                            <motion.div
-                                key={ayah.id}
-                                initial={{ opacity: 0.95 }}
-                                whileInView={{ opacity: 1 }}
-                                viewport={{ margin: "-20% 0px -50% 0px" }}
-                                onViewportEnter={() => {
-                                    const ayahNum = parseInt(ayah.verse_key.split(":")[1]);
-                                    updateProgress(id, ayahNum);
-                                }}
-                            >
+                            <div key={ayah.id} data-ayah={ayah.verse_key.split(":")[1]} className="[content-visibility:auto] [contain-intrinsic-size:auto_420px]">
                                 <Card
                                     id={`ayah-${ayah.verse_key.replace(":", "-")}`}
                                     className={cn(
-                                        "border-none shadow-sm transition-all duration-500 cursor-pointer hover:shadow-md hover:scale-[1.005] active:scale-[0.995]",
+                                        "scroll-mt-64 md:scroll-mt-44 border-none shadow-sm transition-all duration-500 cursor-pointer hover:shadow-md hover:scale-[1.005] active:scale-[0.995]",
                                         isAyahActive ? 'bg-primary/5 ring-1 ring-primary/50' : 'bg-card/50 hover:bg-card'
                                     )}
                                     onClick={() => {
@@ -235,7 +283,7 @@ export default function SurahView({ id }: SurahViewProps) {
                                                 </div>
 
                                                 <div
-                                                    className="text-right w-full pl-4 leading-[2.2] flex flex-wrap justify-end gap-x-1"
+                                                    className="text-right w-full pl-4 leading-[2.2] flex flex-wrap justify-start gap-x-1"
                                                     dir="rtl"
                                                 >
                                                     {ayah.words?.map((word) => {
@@ -287,7 +335,7 @@ export default function SurahView({ id }: SurahViewProps) {
                                             {/* Translations Container */}
                                             <div className="grid gap-6 pt-6 border-t border-border/50">
                                                 {/* Transliteration */}
-                                                {ayah.translations?.find(t => t.resource_id === 57)?.text && (
+                                                {showTransliteration && ayah.translations?.find(t => t.resource_id === 57)?.text && (
                                                     <div className="text-left bg-muted/30 p-4 rounded-lg border border-border/10">
                                                         <p className="text-sm font-bold text-primary/70 uppercase tracking-widest mb-1">Transliteration</p>
                                                         <p className="text-base md:text-lg text-foreground/80 italic font-serif leading-relaxed">
@@ -297,27 +345,30 @@ export default function SurahView({ id }: SurahViewProps) {
                                                 )}
 
                                                 {/* Urdu Translation */}
-                                                {urduTranslation && (
+                                                {urduTranslation && (translation === "both" || translation === "ur") && (
                                                     <div className="text-right" dir="rtl">
-                                                        <p className="text-xl md:text-2xl text-foreground/90 font-serif leading-loose font-arabic">
+                                                        <p className="text-xl md:text-2xl text-foreground/90 font-urdu leading-[2.3]">
                                                             {urduTranslation.replace(/<sup.*?<\/sup>/g, "")}
                                                         </p>
                                                     </div>
                                                 )}
 
                                                 {/* English Translation */}
-                                                {englishTranslation && (
+                                                {englishTranslation && (translation === "both" || translation === "en") && (
                                                     <div className="text-left" dir="ltr">
                                                         <p className="text-lg md:text-xl text-muted-foreground font-serif leading-relaxed">
                                                             {englishTranslation.replace(/<sup.*?<\/sup>/g, "")}
                                                         </p>
                                                     </div>
                                                 )}
+                                                <div className="flex justify-end">
+                                                    <Button type="button" variant="ghost" size="icon" className="h-11 w-11" aria-label={`Share ayah ${ayah.verse_key}`} onClick={(e) => { e.stopPropagation(); void shareText(`${ayah.text_uthmani}\n\n${englishTranslation ? clean(englishTranslation) : ""}\n(Quran ${ayah.verse_key})`, `${getCanonicalSurahPath(id)}#ayah-${ayah.verse_key.replace(":", "-")}`); }}><Share2 className="h-4 w-4" /></Button>
+                                                </div>
                                             </div>
                                         </div>
                                     </CardContent>
                                 </Card>
-                            </motion.div>
+                            </div>
                         );
                     })}
                 </div>

@@ -14,7 +14,7 @@ export default function QiblaPage() {
                     </h1>
                     <p className="text-muted-foreground max-w-2xl mx-auto">
                         Find the direction of the Kaaba from anywhere in the world.
-                        Please calibrate your device's compass for best results.
+                        For the best result, hold your phone flat and away from metal.
                     </p>
                 </div>
 

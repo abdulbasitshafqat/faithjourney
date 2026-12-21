@@ -2,9 +2,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Share2, Bookmark, Copy, Check, Loader2 } from 'lucide-react';
 import { Hadith } from '@/lib/api/hadith';
-import { toggleBookmark, checkBookmarksBatch } from '@/lib/api/bookmarks';
+import { checkBookmarksBatch } from '@/lib/api/bookmarks';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 import { User } from '@supabase/supabase-js';
@@ -23,9 +22,7 @@ interface HadithFeedProps {
 
 export default function HadithFeed({ hadiths, bookName, chapterName }: HadithFeedProps) {
     const [showUrdu, setShowUrdu] = useState(false);
-    const [copiedId, setCopiedId] = useState<number | null>(null);
     const [bookmarkedIds, setBookmarkedIds] = useState<Record<string, boolean>>({});
-    const [loadingBookmarks, setLoadingBookmarks] = useState<Record<string, boolean>>({});
     const [user, setUser] = useState<User | null>(null);
 
     useEffect(() => {
@@ -47,57 +44,6 @@ export default function HadithFeed({ hadiths, bookName, chapterName }: HadithFee
         }
     }, [hadiths, bookName]);
 
-    const handleCopy = (hadith: { arabic: Hadith; english: Hadith }, id: number) => {
-        const text = `${hadith.arabic.text}\n\n${hadith.english.text}\n\n(${bookName}, Hadith ${hadith.english.hadithnumber})`;
-        navigator.clipboard.writeText(text);
-        setCopiedId(id);
-        setTimeout(() => setCopiedId(null), 2000);
-    };
-
-    const handleShare = async (hadith: { arabic: Hadith; english: Hadith }) => {
-        if (navigator.share) {
-            try {
-                await navigator.share({
-                    title: 'Hadith from FaithJourney',
-                    text: `${hadith.arabic.text}\n\n${hadith.english.text}\n(${bookName})`,
-                    url: window.location.href,
-                });
-            } catch (err) {
-                console.error('Error sharing:', err);
-            }
-        }
-    };
-
-    const handleBookmark = async (hadith: { arabic: Hadith; english: Hadith; urdu?: Hadith }) => {
-        if (!user) {
-            alert('Please sign in to bookmark Hadiths.');
-            return;
-        }
-
-        const id = `${bookName}-${hadith.english.hadithnumber}`;
-        setLoadingBookmarks(prev => ({ ...prev, [id]: true }));
-
-        try {
-            const metadata = {
-                bookName,
-                chapterName,
-                hadithnumber: hadith.english.hadithnumber,
-                arabicText: hadith.arabic.text,
-                englishText: hadith.english.text,
-                urduText: hadith.urdu?.text,
-                grades: hadith.english.grades
-            };
-
-            const result = await toggleBookmark(id, 'hadith', metadata);
-            setBookmarkedIds(prev => ({ ...prev, [id]: result.action === 'added' }));
-        } catch (error) {
-            console.error('Error bookmarking:', error);
-            alert((error as Error).message || 'Failed to update bookmark');
-        } finally {
-            setLoadingBookmarks(prev => ({ ...prev, [id]: false }));
-        }
-    };
-
     return (
         <div className="space-y-6">
             {/* Controls */}
@@ -105,14 +51,15 @@ export default function HadithFeed({ hadiths, bookName, chapterName }: HadithFee
                 <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center font-bold text-primary">ع</div>
                     <div>
-                        <h3 className="text-sm font-bold text-foreground">Advanced View</h3>
-                        <p className="text-[10px] text-muted-foreground uppercase tracking-widest leading-none">Translation & References</p>
+                        <h3 className="text-sm font-bold text-foreground">Translation</h3>
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-widest leading-none">Arabic, English and Urdu</p>
                     </div>
                 </div>
 
                 <div className="flex items-center gap-4">
                     <span className="text-xs font-bold text-muted-foreground uppercase tracking-tighter">Urdu Translation</span>
                     <button
+                        type="button" role="switch" aria-checked={showUrdu} aria-label="Show Urdu translation"
                         onClick={() => setShowUrdu(!showUrdu)}
                         className={cn(
                             "relative inline-flex h-7 w-14 items-center rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 shadow-inner",

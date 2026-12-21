@@ -1,6 +1,7 @@
 "use client";
 
 import { Header } from "@/components/layout/Header";
+import { GuideExtrasBlock } from "@/components/guides/GuideExtrasBlock";
 import { Footer } from "@/components/layout/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -85,6 +86,7 @@ export default function ZakatGuidePage() {
                         </Link>
                     </div>
                 </div>
+                <GuideExtrasBlock slug="zakat" />
             </main>
             <Footer />
         </div>

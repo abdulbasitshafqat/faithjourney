@@ -8,11 +8,10 @@ import { ScrollToTop } from "@/components/ui/scroll-to-top";
 import AppFlowProvider from "@/components/providers/AppFlowProvider";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { AppSplash } from "@/components/layout/AppSplash";
+import { OfflineSupport } from "@/components/providers/OfflineSupport";
 import { AudioPlayerProvider } from "@/components/providers/AudioPlayerContext";
 import { FloatingAudioPlayer } from "@/components/quran/FloatingAudioPlayer";
 import "./globals.css";
-// ... (rest remains unchanged)
-
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -31,6 +30,7 @@ const amiri = Amiri({
   weight: ["400", "700"],
   variable: "--font-amiri",
   display: "swap",
+  preload: false, // loads when Arabic text appears
 });
 
 const gulzar = Gulzar({
@@ -38,38 +38,39 @@ const gulzar = Gulzar({
   weight: ["400"],
   variable: "--font-gulzar",
   display: "swap",
+  preload: false, // Urdu text sits below the fold; load it when it is needed
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://faithjourney.pro'),
+  metadataBase: new URL('https://www.faithjourney.pro'),
   applicationName: "Faith Journey Pro",
   manifest: "/manifest.webmanifest",
   title: {
-    default: "Faith Journey - Your Islamic Spiritual Companion",
+    default: "Faith Journey: Quran, Prayer Times, Hadith and Daily Lessons",
     template: "%s | Faith Journey"
   },
-  description: "Faith Journey is a premium, aesthetically serene Islamic web application offering Quran, authentic Hadith, Prayer times, Tasbih, and Islamic knowledge for your spiritual growth.",
+  description: "Read the Quran, see prayer times, learn in two-minute lessons and build a daily habit. Free, without ads, and no account needed.",
   keywords: ["Islamic app", "Quran online", "Authentic Hadith", "Prayer times", "Islamic knowledge", "Tasbih counter", "Faith Journey", "Islamic spirituality"],
   authors: [{ name: "Faith Journey Team" }],
   creator: "Faith Journey",
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://faithjourney.pro",
+    url: "https://www.faithjourney.pro",
     siteName: "Faith Journey",
-    title: "Faith Journey - Your Islamic Spiritual Companion",
-    description: "Deepen your faith with our premium Islamic tools: Quran, Hadith, Prayer Times, and more.",
+    title: "Faith Journey: five quiet minutes with your faith, every day",
+    description: "Quran, prayer times, hadith and short daily lessons in one calm place. Free and without ads.",
     images: [{
       url: "/og-image.png",
       width: 1200,
       height: 630,
-      alt: "Faith Journey Logo"
+      alt: "Faith Journey: five quiet minutes with your faith, every day"
     }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Faith Journey - Your Islamic Spiritual Companion",
-    description: "A premium Islamic web experience for spiritual growth.",
+    title: "Faith Journey: five quiet minutes with your faith, every day",
+    description: "Quran, prayer times, hadith and short daily lessons. Free and without ads.",
     images: ["/og-image.png"],
   },
   robots: {
@@ -80,8 +81,8 @@ export const metadata: Metadata = {
     google: "tZ9MAwXa5iOIoynLBjFxsjLMpKAVgBhpN6EEE_nmhHI",
   },
   icons: {
-    icon: "/icon.png",
-    apple: "/icon.png",
+    icon: "/icon-192.png",
+    apple: "/icon-192.png",
   },
   appleWebApp: {
     capable: true,
@@ -95,15 +96,15 @@ const jsonLd = [
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "Faith Journey",
-    "url": "https://faithjourney.pro",
+    "url": "https://www.faithjourney.pro",
     "description": "Comprehensive Islamic platform featuring Quran, Hadith, prayer times, duas, and spiritual tools."
   },
   {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "Faith Journey Pro",
-    "url": "https://faithjourney.pro",
-    "logo": "https://faithjourney.pro/icon.png"
+    "url": "https://www.faithjourney.pro",
+    "logo": "https://www.faithjourney.pro/icon.png"
   }
 ];
 
@@ -131,6 +132,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <AppSplash />
+          <OfflineSupport />
           <AppFlowProvider>
             <ReactQueryProvider>
               <FontSizeProvider>
