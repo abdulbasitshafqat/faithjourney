@@ -1,6 +1,7 @@
 "use client";
 
 import { Header } from "@/components/layout/Header";
+import { GuideExtrasBlock } from "@/components/guides/GuideExtrasBlock";
 import { Footer } from "@/components/layout/Footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { hajjGuide } from "@/lib/data/guides-content";
@@ -81,6 +82,7 @@ export default function HajjGuidePage() {
                         <p className="text-muted-foreground">May Allah accept the Hajj of all pilgrims.</p>
                     </div>
                 </div>
+                <GuideExtrasBlock slug="hajj" />
             </main>
             <Footer />
         </div>

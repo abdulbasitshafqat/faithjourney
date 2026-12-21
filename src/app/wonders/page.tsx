@@ -18,7 +18,13 @@ export default function WondersPage() {
     return (
         <div className="min-h-screen w-full bg-gradient-to-b from-[#022c22] via-[#0f172a] to-[#022c22] px-4 py-8 md:px-8">
             {/* Background Decor */}
-            <div className="fixed inset-0 z-0 opacity-20 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] mix-blend-overlay"></div>
+            <div
+                aria-hidden="true"
+                className="fixed inset-0 z-0 opacity-20 pointer-events-none mix-blend-overlay"
+                style={{
+                    backgroundImage: "radial-gradient(ellipse at 20% 20%, rgba(212, 175, 55, 0.24), transparent 55%), radial-gradient(ellipse at 80% 45%, rgba(16, 185, 129, 0.18), transparent 60%)",
+                }}
+            />
 
             <div className="relative z-10 mx-auto max-w-7xl">
                 {/* Header */}
@@ -28,7 +34,7 @@ export default function WondersPage() {
                         animate={{ opacity: 1, y: 0 }}
                         className="mb-4 font-serif text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 to-amber-100 md:text-6xl drop-shadow-md"
                     >
-                        Wonders of the Divine
+                        Signs in Creation
                     </motion.h1>
                     <motion.p
                         initial={{ opacity: 0 }}
@@ -36,7 +42,7 @@ export default function WondersPage() {
                         transition={{ delay: 0.2 }}
                         className="mx-auto max-w-2xl text-lg text-emerald-100/80 font-sans"
                     >
-                        Explore the miraculous scientific truths revealed in the Quran centuries before modern discovery. A journey through cosmos, earth, and life.
+                        Verses that invite us to look at the universe, the earth and life. The links to science here are reflections, not proofs: theories change, and scholars differ on how to read these verses.
                     </motion.p>
                 </header>
 

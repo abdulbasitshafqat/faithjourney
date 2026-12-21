@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Target, CheckCircle, Pencil } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
-import confetti from 'canvas-confetti';
+import { dayKey } from '@/lib/dates';
 
 export function ReadingGoals() {
     const [goal, setGoal] = useState('');
@@ -18,7 +18,7 @@ export function ReadingGoals() {
             const storedGoal = localStorage.getItem('daily_goal_text');
             const storedDate = localStorage.getItem('daily_goal_date');
             const storedCompleted = localStorage.getItem('daily_goal_completed');
-            const today = new Date().toISOString().split('T')[0];
+            const today = dayKey();
 
             if (storedGoal) {
                 setGoal(storedGoal);
@@ -54,13 +54,15 @@ export function ReadingGoals() {
     const handleComplete = () => {
         setIsCompleted(true);
         localStorage.setItem('daily_goal_completed', 'true');
-        localStorage.setItem('daily_goal_date', new Date().toISOString().split('T')[0]);
-        confetti({
+        localStorage.setItem('daily_goal_date', dayKey());
+        // Loaded only when a goal is reached.
+        void import('canvas-confetti').then(({ default: confetti }) => confetti({
             particleCount: 100,
             spread: 70,
             origin: { y: 0.6 },
-            colors: ['#10b981', '#34d399', '#059669']
-        });
+            colors: ['#10b981', '#34d399', '#059669'],
+            disableForReducedMotion: true,
+        }));
     };
 
     return (
@@ -68,7 +70,7 @@ export function ReadingGoals() {
             <CardContent className="p-6 space-y-4 flex flex-col justify-center h-full">
                 <div className="flex items-center gap-2 text-primary font-bold">
                     <Target className="h-5 w-5" />
-                    <h3>Daily Goal</h3>
+                    <h2>My own goal</h2>
                 </div>
 
                 {isSet ? (

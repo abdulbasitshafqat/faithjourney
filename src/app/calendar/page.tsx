@@ -1,40 +1,30 @@
 "use client";
 
+import { UpcomingDates } from "@/components/home/UpcomingDates";
+
 import { useState, useEffect, useMemo } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { getPrayerCalendar } from "@/lib/api/prayer-times";
-import { Geolocation } from '@capacitor/geolocation';
+import { PRAYER_LOCATION_EVENT, readPrayerLocation } from "@/lib/prayer-location";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { AppPage, PageIntro } from "@/components/layout/AppPage";
 
 export default function CalendarPage() {
     const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
     const [currentDate, setCurrentDate] = useState(new Date());
 
+    // Uses the place chosen in Prayer times, so opening the calendar never asks for GPS.
     useEffect(() => {
-        const fetchLocation = async () => {
-            try {
-                const perm = await Geolocation.checkPermissions();
-                if (perm.location !== 'granted') {
-                    await Geolocation.requestPermissions();
-                }
-                const position = await Geolocation.getCurrentPosition();
-                setCoords({
-                    lat: position.coords.latitude,
-                    lng: position.coords.longitude,
-                });
-            } catch (err) {
-                console.error("Location error:", err);
-                // Fallback: Use Karachi coordinates as default if denied
-                setCoords({ lat: 24.8607, lng: 67.0011 });
-            }
-        };
-        fetchLocation();
+        const apply = () => { const { lat, lng } = readPrayerLocation(); setCoords({ lat, lng }); };
+        const timer = window.setTimeout(apply, 0);
+        window.addEventListener(PRAYER_LOCATION_EVENT, apply);
+        return () => { window.clearTimeout(timer); window.removeEventListener(PRAYER_LOCATION_EVENT, apply); };
     }, []);
 
     const targetMonth = currentDate.getMonth() + 1;
@@ -77,15 +67,8 @@ export default function CalendarPage() {
         <div className="min-h-screen flex flex-col bg-background font-sans">
             <Header />
 
-            <main className="flex-grow container mx-auto px-4 py-24">
-                <div className="text-center mb-12">
-                    <h1 className="text-4xl md:text-5xl font-serif font-bold text-primary mb-4">
-                        Islamic Calendar
-                    </h1>
-                    <p className="text-muted-foreground max-w-2xl mx-auto">
-                        A dual-calendar view synchronized with your location for accurate Hijri and Gregorian dates.
-                    </p>
-                </div>
+            <AppPage width="content">
+                <PageIntro eyebrow="Hijri & Gregorian" title="Islamic Calendar" description="A location-aware monthly view that keeps sacred dates and everyday planning together." />
 
                 {!coords ? (
                     <Card className="max-w-4xl mx-auto bg-card/50 backdrop-blur-sm border-primary/10">
@@ -201,23 +184,11 @@ export default function CalendarPage() {
                                     </div>
                                 </CardContent>
                             </Card>
-                            <Card className="bg-card/40 backdrop-blur-md border-primary/10 rounded-[2rem] p-6 shadow-sm">
-                                <CardContent className="p-0 flex items-start gap-4">
-                                    <div className="p-3 bg-secondary/10 rounded-2xl shadow-inner">
-                                        <CalendarIcon className="h-6 w-6 text-secondary" />
-                                    </div>
-                                    <div className="space-y-1">
-                                        <h4 className="font-serif font-bold text-primary">Spiritual Milestones</h4>
-                                        <p className="text-xs text-muted-foreground leading-relaxed">
-                                            Significant days like the white days (<em>Ayyam al-Bid</em>) and major festivals are dynamically calculated based on these astronomical sightings.
-                                        </p>
-                                    </div>
-                                </CardContent>
-                            </Card>
+                            <section className="fj-surface rounded-[2rem] p-6"><h2 className="mb-3 font-serif text-xl font-semibold">Coming up</h2><UpcomingDates limit={4} /></section>
                         </div>
                     </div>
                 )}
-            </main>
+            </AppPage>
 
             <Footer />
         </div>

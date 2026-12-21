@@ -6,29 +6,41 @@ Faith Journey Pro
 
 ## Short description
 
-Quran, prayer times, Qibla, duas and Hadith in one peaceful Islamic app.
+Quran, prayer times, Qibla and duas, with a short Islamic lesson for every day.
 
 ## Full description
 
-Faith Journey Pro is a calm, ad-free Islamic companion designed to help you stay connected to faith throughout the day.
+Faith Journey Pro gives you a calm five minutes with your faith each day: one verse, one short lesson, one dua and a little dhikr. Do what you can, and come back tomorrow.
 
-Read and listen to the Holy Quran, explore trusted Hadith collections, find prayer times for your location, face the Qibla with the built-in compass, and keep daily duas and remembrance close at hand.
+There are no ads, and nothing is locked. You can use the Quran, prayer times, lessons and guides without an account. Sign in only if you want to sync bookmarks and your reading place.
 
-Key features:
+QURAN
+- Arabic with translations, transliteration and tajweed colours
+- Listen by reciter, with Arabic only or Arabic and Urdu
+- Continue from the ayah where you stopped
+- Surahs you have opened stay available without a connection
 
-- Read the Quran with Arabic text and translations
-- Listen to Quran recitation and continue where you left off
-- View location-based prayer times with calculation-method controls
-- Find the Qibla direction with an easy-to-use compass
-- Browse authentic Hadith collections
-- Explore daily duas, morning and evening azkar, and the 99 Names of Allah
-- Use the digital Tasbih and track your daily remembrance
-- Follow practical guides for Salah, Wudu, fasting, Hajj, Umrah, Zakat, and Janazah
-- View the Hijri calendar alongside the Gregorian calendar
-- Save bookmarks and sync reading progress when signed in
-- Choose your theme, font size, notification preferences, and recitation options
+PRAYER
+- Prayer times for your city, with calculation method and Asr settings
+- Adhan alerts for the prayers you choose. Open the app once every two weeks to keep them running
+- Qibla compass, tasbih, and a private prayer tracker
 
-Faith Journey Pro is free to use and contains no advertising. Most reading and learning features work without an account. Location is requested only for features that need it, such as prayer times, the Islamic calendar, and Qibla direction. Notification permissions are optional.
+LEARN
+- 21 short lessons with quizzes
+- 17 step-by-step guides, including wudu, salah, ghusl, travel prayer, istikhara, Eid, Umrah and Hajj
+- Sources you can open and check, and notes where the four Sunni schools differ
+- Hadith from Sahih al-Bukhari, Sahih Muslim and Sunan Abi Dawud
+
+EVERY DAY
+- A gentle streak, with excused days for illness, travel or your period
+- A private journal
+- Morning and evening duas, ruqyah and the 99 Names of Allah
+- Hijri calendar and a zakat calculator with a nisab check
+
+PRIVATE BY DESIGN
+Your journal, prayer tracker and lesson results stay on your phone unless you save a backup yourself. Location is used only for prayer times and the Qibla, and you can choose a city instead. Notifications are optional.
+
+The app is available in English, with Urdu and Arabic menus. The guides are for learning. For a personal ruling, please ask a qualified scholar.
 
 Privacy policy: https://www.faithjourney.pro/privacy
 Account deletion: https://www.faithjourney.pro/account-deletion
@@ -55,7 +67,7 @@ Account deletion: https://www.faithjourney.pro/account-deletion
 
 ## Data safety working draft
 
-- Data collected: email address and user/account identifiers for authentication; optional profile name/avatar from Google Sign-In; user activity such as bookmarks, reading progress, and streak data when signed in; precise or approximate location when the user invokes location-based features; standard diagnostics/security logs handled by hosting and API providers
+- Data collected: email address and user/account identifiers for authentication; optional profile name/avatar from Google Sign-In; user activity such as bookmarks, reading progress, and streak data when signed in (the journal, prayer tracker and lesson results stay on the device and are not collected); precise or approximate location when the user invokes location-based features; standard diagnostics/security logs handled by hosting and API providers
 - Data shared: coordinates are sent to the AlAdhan prayer-time service only when prayer calculations are requested; authentication and account data are processed by Supabase; Google processes data only when Google Sign-In is chosen
 - Data use: app functionality, account management, personalization, security, and reliability
 - Security: data encrypted in transit
@@ -65,6 +77,14 @@ Account deletion: https://www.faithjourney.pro/account-deletion
 
 - app-icon-512.png
 - feature-graphic-1024x500.png
-- phone-01-home-1080x1920.png
-- phone-02-quran-1080x1920.png
-- phone-03-prayer-times-1080x1920.png
+- phone-01-home.png to phone-08-zakat.png (1.1.0 design)
+
+## Release notes for 1.1.0 (versionCode 15)
+
+- New: a five-minute daily plan, with one streak and a prayer tracker
+- New: 21 short lessons with quizzes, and a private journal
+- New: nine guides, including ghusl, Friday prayer, travel prayer and istikhara
+- Prayer alerts are now set two weeks ahead
+- Resume reading opens at the exact ayah
+- Surahs you have opened work without a connection
+- Your earlier streak and completed guides are kept

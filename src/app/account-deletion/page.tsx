@@ -5,8 +5,9 @@ import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { supabase } from "@/lib/supabase";
+import { clearJourney } from "@/lib/journey/store";
 import { Loader2, ShieldAlert, Trash2 } from "lucide-react";
 
 export default function AccountDeletionPage() {
@@ -38,6 +39,7 @@ export default function AccountDeletionPage() {
         Object.keys(localStorage)
             .filter((key) => key.startsWith("fj_"))
             .forEach((key) => localStorage.removeItem(key));
+        clearJourney();
         setEmail(null);
         setConfirming(false);
         setDeleting(false);
@@ -53,7 +55,7 @@ export default function AccountDeletionPage() {
                         <div className="h-12 w-12 rounded-full bg-destructive/10 text-destructive flex items-center justify-center mb-3">
                             <ShieldAlert className="h-6 w-6" />
                         </div>
-                        <CardTitle className="font-serif text-3xl">Delete your account</CardTitle>
+                        <h1 className="font-serif text-3xl font-semibold leading-none">Delete your account</h1>
                         <CardDescription className="text-base">
                             Permanently remove your Faith Journey account and its synced profile, reading progress, and streak data.
                         </CardDescription>

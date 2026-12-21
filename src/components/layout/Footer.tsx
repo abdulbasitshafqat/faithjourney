@@ -2,12 +2,12 @@ import Link from "next/link";
 
 export function Footer() {
     return (
-        <footer className="bg-muted/30 border-t mt-auto">
-            <div className="container mx-auto px-4 py-12">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <footer className="mt-auto hidden border-t border-border/70 bg-card/30 md:block">
+            <div className="container mx-auto px-6 py-10">
+                <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
                     {/* Brand */}
                     <div className="space-y-4">
-                        <h3 className="text-xl font-serif font-bold text-primary">
+                        <h3 className="font-serif text-xl font-semibold text-foreground">
                             Faith Journey
                         </h3>
                         <p className="text-muted-foreground text-sm leading-relaxed">
@@ -97,8 +97,8 @@ export function Footer() {
                     </div>
                 </div>
 
-                <div className="border-t mt-12 pt-8 text-center text-sm text-muted-foreground">
-                    <p>&copy; {new Date().getFullYear()} Faith Journey. All rights reserved.</p>
+                <div className="mt-10 border-t pt-6 text-center text-xs text-muted-foreground">
+                    <p>&copy; {new Date().getFullYear()} Faith Journey · Free, private and ad-free.</p>
                 </div>
             </div>
         </footer>

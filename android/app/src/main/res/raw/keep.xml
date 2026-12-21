@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adhan files are looked up by name at runtime, so the release build's resource shrinker cannot see they are used. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@raw/adhan,@raw/alafasay,@raw/madinah,@raw/makkah" />

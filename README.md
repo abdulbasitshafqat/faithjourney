@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Faith Journey
 
-## Getting Started
+Quran, prayer times, hadith, guides and two-minute lessons. Free, no ads, no account needed.
+Next.js static export, hosted on Vercel, wrapped for Android with Capacitor.
 
-First, run the development server:
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sign-in and bookmarks need `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`. Everything else works without them.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | What it does |
+|---|---|
+| `npm test` | Tests streaks, zakat, Hijri dates, prayer alerts and content |
+| `npm run check:refs` | Checks that every cited verse and hadith exists, and updates the links |
+| `npm run build` | Checks references, then builds the site into `out/` |
+| `npm run android:bundle` | Builds the signed Play Store bundle (raise `versionCode` first) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Where content lives
 
-## Learn More
+- `src/lib/data/guides.ts`: guides, plus mistakes, questions and sources for the older ones
+- `src/lib/data/paths.ts`: lessons and quizzes
+- `src/lib/data/daily-verses.ts`: verse of the day (then run `node scripts/build-daily-verses.mjs`)
+- `src/lib/beta.ts`: tester group link, contact email, app version
 
-To learn more about Next.js, take a look at the following resources:
+Cite sources as `Bukhari 528`, `Muslim 482`, `Abu Dawud 1425` or `Quran 2:183`. Sahih Muslim uses the standard (Abd al-Baqi) numbering.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Progress (streak, lessons, journal, prayer tracker) is stored on the device in `localStorage` under `fj_journey_v1`.

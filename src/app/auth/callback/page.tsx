@@ -11,24 +11,42 @@ export default function AuthCallback() {
 
   useEffect(() => {
     const handleCallback = async () => {
+      let redirectPath = "/";
       try {
         const url = new URL(window.location.href);
+        const hashParams = new URLSearchParams(url.hash.replace(/^#/, ""));
+        const authError = url.searchParams.get("error_description") || url.searchParams.get("error") || hashParams.get("error_description") || hashParams.get("error");
+        const isRecovery = url.searchParams.get("mode") === "recovery" || url.searchParams.get("type") === "recovery" || hashParams.get("type") === "recovery";
+        redirectPath = isRecovery ? "/auth?recovery=1" : "/";
+
+        if (authError) throw new Error(authError.replace(/\+/g, " "));
         const code = url.searchParams.get("code");
 
         if (code) {
           const { error } = await supabase.auth.exchangeCodeForSession(code);
           if (error) throw error;
-          setStatus("Success! Redirecting you...");
+          setStatus(isRecovery ? "Verified. Opening password reset..." : "Success! Redirecting you...");
+        } else if (hashParams.get("access_token") && hashParams.get("refresh_token")) {
+          const { error } = await supabase.auth.setSession({
+            access_token: hashParams.get("access_token")!,
+            refresh_token: hashParams.get("refresh_token")!,
+          });
+          if (error) throw error;
+          setStatus(isRecovery ? "Verified. Opening password reset..." : "Success! Redirecting you...");
         } else {
-          setStatus("No verification code found. Redirecting...");
+          const { data: { session } } = await supabase.auth.getSession();
+          if (!session) throw new Error("The sign-in link is incomplete or has expired.");
+          setStatus(isRecovery ? "Verified. Opening password reset..." : "Success! Redirecting you...");
         }
       } catch (err) {
         console.error("Auth callback error:", err);
+        localStorage.setItem("fj_auth_message", err instanceof Error ? err.message : "Authentication could not be completed.");
+        redirectPath = "/auth";
         setStatus("Authentication failed. Redirecting...");
       } finally {
         setTimeout(() => {
-          router.push("/");
-        }, 1500);
+          router.replace(redirectPath);
+        }, 900);
       }
     };
 

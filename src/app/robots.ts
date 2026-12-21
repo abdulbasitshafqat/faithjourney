@@ -42,6 +42,6 @@ export default function robots(): MetadataRoute.Robots {
                 ]
             }
         ],
-        sitemap: 'https://faithjourney.pro/sitemap.xml',
+        sitemap: 'https://www.faithjourney.pro/sitemap.xml',
     };
 }

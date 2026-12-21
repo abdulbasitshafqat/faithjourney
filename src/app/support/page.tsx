@@ -10,6 +10,7 @@ export default function SupportPage() {
             <Header />
 
             <main className="flex-grow flex items-center justify-center p-4 py-24">
+                <h1 className="sr-only">Support Faith Journey</h1>
                 <SadaqahComponent />
             </main>
 

@@ -1,16 +1,19 @@
 import type { MetadataRoute } from "next";
 import { articles } from "@/lib/data/knowledge";
+import { guideCards } from "@/lib/data/guides";
+import { allLessons, lessonHref } from "@/lib/data/paths";
+import { duaCategories } from "@/lib/data/duas";
 import { surahNames } from "@/lib/data/surah-names";
 import { getBookSections } from "@/lib/api/hadith";
 import { getSurahSlug, getBookSlug } from "@/lib/utils";
 
 export const dynamic = "force-static";
 
-const lastModified = new Date("2026-09-23T00:00:00.000Z");
+const lastModified = new Date("2026-12-22T00:00:00.000Z");
 const hadithBooks = ["bukhari", "muslim", "abudawud"] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://faithjourney.pro";
+  const baseUrl = "https://www.faithjourney.pro";
 
   const staticRoutes = [
     "",
@@ -29,6 +32,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/terms",
     "/privacy",
     "/account-deletion",
+    "/learn",
+    "/journey",
+    "/journal",
+    "/worship",
+    "/ruqyah",
+    "/quran/listen",
+    "/guides/tajweed",
+    "/calendar",
+    "/beta",
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified,
@@ -37,13 +49,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const guideRoutes = [
-    "/guides/salah",
-    "/guides/wudu",
-    "/guides/fasting",
-    "/guides/zakat",
-    "/guides/hajj",
-    "/guides/umrah",
-    "/guides/janazah",
+    "/guides/salah/tables",
+    ...guideCards.map((guide) => `/guides/${guide.slug}`),
+    ...allLessons.map(lessonHref),
+    ...Object.keys(duaCategories).map((category) => `/duas/${category}`),
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified,

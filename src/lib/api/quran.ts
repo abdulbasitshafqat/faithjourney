@@ -53,10 +53,17 @@ export interface VerseAudioFile {
     verseKey: string;
     globalAyahId: number;
     audioUrl: string;
+    /** Relative speaking weight for each visible Arabic word. */
+    wordWeights: number[];
 }
 
 export interface SurahAudioData {
     verseAudios: VerseAudioFile[];
+}
+
+export interface TajweedAyah {
+    numberInSurah: number;
+    text: string;
 }
 
 interface AlQuranEdition {
@@ -73,15 +80,36 @@ const RECITER_EDITIONS: Record<number, string> = {
     7: "ar.alafasy",
     3: "ar.abdurrahmaansudais",
     1: "ar.abdulbasitmurattal",
+    8: "ar.husary",
+    9: "ar.minshawi",
+    10: "ar.minshawimujawwad",
+    11: "ar.saoodshuraym",
+    12: "ar.ahmedajamy",
+    13: "ar.muhammadayyoub",
+    14: "ar.hudhaify",
+    15: "ar.muhammadjibreel",
+    16: "ar.aymanswoaid",
+    17: "ar.mahermuaiqly",
+    18: "ar.shaatree",
 };
 
+const CACHE_NAME = "fj-quran-v2";
+
+/** Quran text does not change, so a surah that has been opened once is read from the device afterwards. */
 async function fetchJson<T>(url: string, label: string): Promise<T> {
+    const store = typeof caches !== "undefined" ? await caches.open(CACHE_NAME).catch(() => null) : null;
+    const saved = await store?.match(url).catch(() => undefined);
+    if (saved) return await saved.json() as T;
+
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
         const response = await fetch(url, { signal: controller.signal });
         if (!response.ok) throw new Error(`${label} returned ${response.status}`);
-        return await response.json() as T;
+        const copy = response.clone();
+        const data = await response.json() as T;
+        await store?.put(url, copy).catch(() => undefined); // only after it parsed, so a broken reply is never kept
+        return data;
     } finally {
         clearTimeout(timeout);
     }
@@ -191,46 +219,24 @@ export async function getSurahRecitation(surahId: number, reciterId = 7): Promis
             verseKey: `${surahId}:${ayah.numberInSurah}`,
             globalAyahId: ayah.number,
             audioUrl: ayah.audio!,
+            // The current public ayah-audio feed does not expose timestamp
+            // segments. Weighting by spoken grapheme count keeps the visual
+            // follow effect stable without inventing or storing Quran text.
+            wordWeights: ayah.text
+                .trim()
+                .split(/\s+/u)
+                .filter(Boolean)
+                .map((word) => Math.max(1, Array.from(word.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/gu, "")).length)),
         }));
     return { verseAudios };
 }
 
-export async function getVerseOfTheDay(): Promise<{
-    verse_key: string;
-    text_uthmani: string;
-    english_translation: string;
-    surah_name: string;
-}> {
-    const curatedVerses = ["2:152", "2:286", "3:139", "94:5", "94:6", "65:2", "65:3", "39:53", "13:28", "40:60"];
-    const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
-    const verseKey = curatedVerses[dayOfYear % curatedVerses.length];
-    const surahId = Number(verseKey.split(":")[0]);
-
-    try {
-        const data = await fetchJson<{ verse: { verse_key: string; text_uthmani: string; translations: Array<{ text: string }> } }>(
-            `${QURAN_COM_BASE_URL}/verses/by_key/${verseKey}?language=en&words=false&translations=20&fields=text_uthmani`,
-            "Quran.com daily verse",
-        );
-        const surah = await getSurahDetails(surahId);
-        return {
-            verse_key: data.verse.verse_key,
-            text_uthmani: data.verse.text_uthmani,
-            english_translation: data.verse.translations[0].text.replace(/<sup.*?<\/sup>/g, ""),
-            surah_name: surah.name_simple,
-        };
-    } catch (error) {
-        console.warn("Quran.com daily verse unavailable; using AlQuran Cloud fallback.", error);
-        const response = await fetchJson<{ data: Array<{ text: string; surah: { englishName: string } }> }>(
-            `${ALQURAN_CLOUD_BASE_URL}/ayah/${verseKey}/editions/quran-uthmani,en.sahih`,
-            "Fallback daily verse",
-        );
-        return {
-            verse_key: verseKey,
-            text_uthmani: response.data[0].text,
-            english_translation: response.data[1].text,
-            surah_name: response.data[0].surah.englishName,
-        };
-    }
+export async function getTajweedAyahs(surahId: number): Promise<TajweedAyah[]> {
+    const response = await fetchJson<{ data: { ayahs: TajweedAyah[] } }>(
+        `${ALQURAN_CLOUD_BASE_URL}/surah/${surahId}/quran-tajweed`,
+        "Tajweed text",
+    );
+    return response.data.ayahs;
 }
 
 export async function getTafseer(ayahKey: string, tafseerId = 169): Promise<{ text: string; resource_name: string }> {

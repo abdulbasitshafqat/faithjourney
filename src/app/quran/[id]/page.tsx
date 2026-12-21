@@ -21,13 +21,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     try {
         const surah = await getSurahDetails(surahId);
         return {
-            title: `Surah ${surah.name_simple} (${surah.name_arabic}) - Translation & Recitation`,
+            title: { absolute: `Surah ${surah.name_simple} (${surah.name_arabic}): Translation and Audio | Faith Journey` },
             description: `Read, recite, and listen to Surah ${surah.name_simple} (${surah.translated_name.name}) with Urdu & English translation, word-by-word highlights, and sequential audio recitations on FaithJourney.`,
             keywords: [`Surah ${surah.name_simple}`, `Quran ${surah.name_simple}`, surah.name_arabic, `${surah.translated_name.name} translation`, "Faith Journey Quran", "Al-Quran Online"],
             openGraph: {
                 title: `Surah ${surah.name_simple} (${surah.name_arabic}) - FaithJourney`,
                 description: `Read and listen to Surah ${surah.name_simple} (${surah.translated_name.name}) with Urdu & English translation.`,
-                url: `https://faithjourney.pro/quran/${getSurahSlug(surahId, surah.name_simple)}`,
+                url: `https://www.faithjourney.pro/quran/${getSurahSlug(surahId, surah.name_simple)}`,
             },
             alternates: {
                 canonical: `/quran/${getSurahSlug(surahId, surah.name_simple)}`,

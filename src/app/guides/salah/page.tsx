@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Header } from "@/components/layout/Header";
+import { GuideExtrasBlock } from "@/components/guides/GuideExtrasBlock";
 import { Footer } from "@/components/layout/Footer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -329,6 +330,7 @@ export default function SalahGuidePage() {
                         </TabsContent>
                     </Tabs>
                 </section>
+                <GuideExtrasBlock slug="salah" />
             </main>
 
             <Footer />

@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getPrayerTimes, getPrayerCalendar, CALCULATION_METHODS } from "@/lib/api/prayer-times";
+import { getPrayerTimes, CALCULATION_METHODS } from "@/lib/api/prayer-times";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MapPin, Sunrise, Sun, Sunset, Moon, Bell, BellOff, Volume2, Settings2, Info, Clock, Sparkles, PlayCircle, StopCircle } from "lucide-react";
+import { MapPin, Sunrise, Sun, Sunset, Moon, Bell, BellOff, Volume2, Settings2, Info, Clock, Sparkles, PlayCircle, StopCircle, Navigation, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Geolocation } from '@capacitor/geolocation';
-import { LocalNotifications } from '@capacitor/local-notifications';
 import { useToast } from "@/hooks/use-toast";
 import {
     Select,
@@ -18,40 +16,39 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { adhanOptions } from "@/lib/data/adhan";
+import {
+    PRAYER_ALERTS_EVENT,
+    readEnabledPrayerAlerts,
+    readSelectedAdhan,
+    syncPrayerNotifications,
+    updatePrayerAlerts,
+    type AdhanSoundId,
+} from "@/lib/prayer-notifications";
+import { PRAYER_LOCATION_PRESETS } from "@/lib/data/prayer-locations";
 import { cn } from "@/lib/utils";
-
-const CITY_PRESETS = [
-    { name: "Karachi", lat: 24.8607, lng: 67.0011, country: "Pakistan" },
-    { name: "Islamabad", lat: 33.6844, lng: 73.0479, country: "Pakistan" },
-    { name: "London", lat: 51.5074, lng: -0.1278, country: "United Kingdom" },
-    { name: "New York", lat: 40.7128, lng: -74.0060, country: "United States" },
-    { name: "Makkah", lat: 21.3891, lng: 39.8579, country: "Saudi Arabia" },
-    { name: "Medina", lat: 24.5247, lng: 39.5692, country: "Saudi Arabia" },
-    { name: "Cairo", lat: 30.0444, lng: 31.2357, country: "Egypt" },
-    { name: "Kuala Lumpur", lat: 3.1390, lng: 101.6869, country: "Malaysia" },
-    { name: "Jakarta", lat: -6.2088, lng: 106.8456, country: "Indonesia" },
-    { name: "Istanbul", lat: 41.0082, lng: 28.9784, country: "Turkey" },
-];
-
-const NATIVE_ADHAN_SOUNDS: Record<string, string> = {
-    makkah: "makkah",
-    madina: "madinah",
-    "al-afasy": "alafasay",
-    "abdul-basit": "adhan",
-};
+import {
+    PRAYER_LOCATION_EVENT,
+    readPrayerLocation,
+    requestAndSavePrayerLocation,
+    savePresetPrayerLocation,
+    type SavedPrayerLocation,
+} from "@/lib/prayer-location";
 
 export function PrayerCard() {
     const { toast } = useToast();
     const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-    const [activeCityName, setActiveCityName] = useState<string>("device");
+    const [activeCityName, setActiveCityName] = useState<string>("Karachi");
     const [error, setError] = useState<string | null>(null);
-    const [selectedAdhan, setSelectedAdhan] = useState(adhanOptions[0].id);
+    const [selectedAdhan, setSelectedAdhan] = useState<AdhanSoundId>("makkah");
     const [scheduledPrayers, setScheduledPrayers] = useState<string[]>([]);
+    const [preferencesReady, setPreferencesReady] = useState(false);
     const [method, setMethod] = useState(1);
     const [school, setSchool] = useState(1);
     const [showSettings, setShowSettings] = useState(false);
+    const [showLocationPicker, setShowLocationPicker] = useState(false);
+    const [locationQuery, setLocationQuery] = useState("");
+    const [isLocating, setIsLocating] = useState(false);
     const [currentTime, setCurrentTime] = useState(new Date());
-    const [playedPrayers, setPlayedPrayers] = useState<string[]>([]);
     const [previewAudio, setPreviewAudio] = useState<HTMLAudioElement | null>(null);
     const [isPlayingPreview, setIsPlayingPreview] = useState(false);
     const [playingAdhanId, setPlayingAdhanId] = useState<string | null>(null);
@@ -62,87 +59,70 @@ export function PrayerCard() {
         return () => clearInterval(timer);
     }, []);
 
-    const isPluginAvailable = (name: string) => {
-        return typeof window !== "undefined" && Boolean((window as Window & { Capacitor?: { isPluginAvailable?: (pluginName: string) => boolean } }).Capacitor?.isPluginAvailable?.(name));
-    };
-
-    const handleLocationFallback = (cityName: string, persist = true) => {
-        const city = CITY_PRESETS.find(c => c.name === cityName);
-        if (city) {
-            setCoords({ lat: city.lat, lng: city.lng });
-            setActiveCityName(city.name);
-            setError(null);
-            if (persist && typeof window !== 'undefined') {
-                localStorage.setItem("fj_selected_city", city.name);
-            }
-        }
-    };
+    const applyLocation = useCallback((location: SavedPrayerLocation) => {
+        setCoords({ lat: location.lat, lng: location.lng });
+        setActiveCityName(location.label);
+        setError(null);
+    }, []);
 
     const triggerLocationSearch = async () => {
+        setIsLocating(true);
         try {
-            let position;
-            const isNative = typeof window !== "undefined" && Boolean((window as Window & { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
-            if (isNative && isPluginAvailable('Geolocation')) {
-                const perm = await Geolocation.checkPermissions();
-                if (perm.location !== 'granted') {
-                    const req = await Geolocation.requestPermissions();
-                    if (req.location !== 'granted') throw new Error("Location permission denied");
-                }
-                position = await Geolocation.getCurrentPosition();
-                setCoords({ lat: position.coords.latitude, lng: position.coords.longitude });
-                setActiveCityName("device");
-                setError(null);
-                localStorage.setItem("fj_selected_city", "device");
-                return;
-            }
-
-            if (typeof navigator !== 'undefined' && navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(
-                    (pos) => {
-                        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-                        setActiveCityName("device");
-                        setError(null);
-                        localStorage.setItem("fj_selected_city", "device");
-                    },
-                    (err) => {
-                        console.warn("Web Geolocation error:", err);
-                        const savedCity = localStorage.getItem("fj_selected_city") || "Karachi";
-                        handleLocationFallback(savedCity);
-                    },
-                    { enableHighAccuracy: true, timeout: 8000 }
-                );
-            } else {
-                const savedCity = localStorage.getItem("fj_selected_city") || "Karachi";
-                handleLocationFallback(savedCity);
-            }
+            const location = await requestAndSavePrayerLocation();
+            applyLocation(location);
+            setShowLocationPicker(false);
+            toast({ title: "Location updated", description: `Prayer times now use ${location.label}.` });
         } catch (e) {
             console.error("Geolocation trigger failed:", e);
-            const savedCity = localStorage.getItem("fj_selected_city") || "Karachi";
-            handleLocationFallback(savedCity);
+            toast({
+                title: "Location was not available",
+                description: "Your saved prayer times are unchanged. Choose a city below, or allow approximate location in Android settings.",
+                variant: "destructive",
+            });
+            setShowLocationPicker(true);
+        } finally {
+            setIsLocating(false);
         }
+    };
+
+    const filteredCities = useMemo(() => {
+        const query = locationQuery.trim().toLowerCase();
+        if (!query) return PRAYER_LOCATION_PRESETS;
+        return PRAYER_LOCATION_PRESETS.filter((city) => `${city.name} ${city.country}`.toLowerCase().includes(query));
+    }, [locationQuery]);
+
+    const chooseCity = (cityName: string) => {
+        const city = PRAYER_LOCATION_PRESETS.find((item) => item.name === cityName);
+        if (!city) return;
+        applyLocation(savePresetPrayerLocation(city));
+        setShowLocationPicker(false);
+        setLocationQuery("");
+        toast({ title: "City updated", description: `Prayer times now use ${cityName}.` });
     };
 
     useEffect(() => {
         if (typeof window !== 'undefined') {
             const savedMethod = localStorage.getItem("fj_method");
             const savedSchool = localStorage.getItem("fj_school");
-            const savedAdhan = localStorage.getItem("fj_adhan");
-            const savedCity = localStorage.getItem("fj_selected_city");
             if (savedMethod) setMethod(parseInt(savedMethod));
             if (savedSchool) setSchool(parseInt(savedSchool));
-            if (savedAdhan) setSelectedAdhan(savedAdhan);
-            
-            // Show useful timings immediately instead of leaving first-time users
-            // behind a geolocation timeout. GPS remains available as an explicit choice.
-            handleLocationFallback(savedCity && savedCity !== "device" ? savedCity : "Karachi", savedCity !== "device");
-            if (savedCity === "device") void triggerLocationSearch();
-        } else {
-            triggerLocationSearch();
+            setSelectedAdhan(readSelectedAdhan());
+            setScheduledPrayers(readEnabledPrayerAlerts());
+            applyLocation(readPrayerLocation());
         }
-        checkScheduledNotifications();
-        // Initial preferences and location are intentionally read only once.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+        setPreferencesReady(true);
+        const handleStoredLocation = (event: Event) => {
+            const next = (event as CustomEvent<SavedPrayerLocation>).detail;
+            if (next) applyLocation(next);
+        };
+        const handlePrayerPreferenceChange = () => setScheduledPrayers(readEnabledPrayerAlerts());
+        window.addEventListener(PRAYER_LOCATION_EVENT, handleStoredLocation);
+        window.addEventListener(PRAYER_ALERTS_EVENT, handlePrayerPreferenceChange);
+        return () => {
+            window.removeEventListener(PRAYER_LOCATION_EVENT, handleStoredLocation);
+            window.removeEventListener(PRAYER_ALERTS_EVENT, handlePrayerPreferenceChange);
+        };
+    }, [applyLocation]);
 
     const togglePreview = (adhanId: string) => {
         // If currently playing
@@ -191,39 +171,24 @@ export function PrayerCard() {
         };
     }, [previewAudio]);
 
-    const checkScheduledNotifications = async () => {
-        if (!isPluginAvailable('LocalNotifications')) {
-            if (typeof window !== 'undefined') {
-                const stored = localStorage.getItem("fj_web_scheduled_prayers");
-                if (stored) {
-                    try {
-                        const parsed = JSON.parse(stored);
-                        if (Array.isArray(parsed)) setScheduledPrayers(parsed.filter((item): item is string => typeof item === "string"));
-                    } catch {
-                        localStorage.removeItem("fj_web_scheduled_prayers");
-                    }
-                }
-            }
-            return;
-        }
-        try {
-            const pending = await LocalNotifications.getPending();
-            const tags = Array.from(new Set(pending.notifications.map(n => n.extra?.prayerName).filter(Boolean)));
-            setScheduledPrayers(tags as string[]);
-        } catch (e) {
-            console.error("Failed to check notifications", e);
-        }
-    };
+    useEffect(() => {
+        if (!preferencesReady) return;
+        void syncPrayerNotifications({
+            prayerNames: scheduledPrayers,
+            sound: selectedAdhan,
+            method,
+            school,
+        }).catch((notificationError: unknown) => {
+            console.error("Could not refresh prayer alerts", notificationError);
+        });
+        // Initial preferences are read above; explicit prayer changes schedule
+        // within updatePrayerAlerts before the UI reports success.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [preferencesReady, selectedAdhan, method, school, coords]);
 
     const { data, isLoading, isError, refetch } = useQuery({
         queryKey: ["prayerTimes", coords?.lat, coords?.lng, method, school],
         queryFn: () => getPrayerTimes(coords!.lat, coords!.lng, method, school),
-        enabled: !!coords,
-    });
-
-    const calendarQuery = useQuery({
-        queryKey: ["prayerCalendar", coords?.lat, coords?.lng, method, school],
-        queryFn: () => getPrayerCalendar(coords!.lat, coords!.lng, method, school),
         enabled: !!coords,
     });
 
@@ -239,41 +204,6 @@ export function PrayerCard() {
         { name: "Maghrib", time: timings?.Maghrib, icon: Sunset, color: "from-orange-600 via-pink-500 to-rose-400" },
         { name: "Isha", time: timings?.Isha, icon: Moon, color: "from-indigo-950 via-purple-900 to-indigo-900" },
     ], [timings]);
-
-    // Check for prayer times and play audio
-    useEffect(() => {
-        if (!timings || !scheduledPrayers.length) return;
-
-        const now = new Date();
-        const currentHours = now.getHours();
-        const currentMinutes = now.getMinutes();
-        const currentDateString = now.toDateString();
-
-        prayers.forEach(prayer => {
-            if (!prayer.time) return;
-            const [pHours, pMinutes] = prayer.time.split(" ")[0].split(":").map(Number);
-
-            if (currentHours === pHours && currentMinutes === pMinutes) {
-                const prayerKey = `${prayer.name}-${currentDateString}`;
-
-                if (scheduledPrayers.includes(prayer.name) && !playedPrayers.includes(prayerKey)) {
-                    // Play Audio
-                    const adhanUrl = adhanOptions.find(a => a.id === selectedAdhan)?.url;
-                    if (adhanUrl) {
-                        const audio = new Audio(adhanUrl);
-                        audio.play().catch(e => console.error("Audio play failed:", e));
-
-                        toast({
-                            title: `${prayer.name} prayer`,
-                            description: `It is time for ${prayer.name}.`,
-                        });
-                    }
-
-                    setPlayedPrayers(prev => [...prev, prayerKey]);
-                }
-            }
-        });
-    }, [currentTime, timings, scheduledPrayers, selectedAdhan, prayers, playedPrayers, toast]);
 
     const getNextPrayer = useMemo(() => {
         if (!timings) return null;
@@ -314,107 +244,29 @@ export function PrayerCard() {
     };
 
     const toggleNotification = async (prayerName: string) => {
-        const hasPlugin = isPluginAvailable('LocalNotifications');
+        if (prayerName === "Sunrise") return;
+        const isScheduled = scheduledPrayers.includes(prayerName);
+        const next = isScheduled
+            ? scheduledPrayers.filter((name) => name !== prayerName)
+            : [...scheduledPrayers, prayerName];
         try {
-            const isScheduled = scheduledPrayers.includes(prayerName);
-            if (isScheduled) {
-                if (hasPlugin) {
-                    const pending = await LocalNotifications.getPending();
-                    const toCancel = pending.notifications.filter(n => n.extra?.prayerName === prayerName);
-                    if (toCancel.length > 0) await LocalNotifications.cancel({ notifications: toCancel });
-                }
-                setScheduledPrayers(prev => {
-                    const next = prev.filter(p => p !== prayerName);
-                    if (typeof window !== 'undefined') {
-                        localStorage.setItem("fj_web_scheduled_prayers", JSON.stringify(next));
-                    }
-                    return next;
-                });
-                toast({
-                    title: "Alert Disabled",
-                    description: `${prayerName} notification deactivated.`
-                });
-            } else {
-                const nativeSound = NATIVE_ADHAN_SOUNDS[selectedAdhan] || "adhan";
-                const notificationChannelId = `fj-adhan-${selectedAdhan.replace(/[^a-z0-9-]/gi, "-")}`;
-                if (hasPlugin) {
-                    const perm = await LocalNotifications.checkPermissions();
-                    if (perm.display !== 'granted') {
-                        const req = await LocalNotifications.requestPermissions();
-                        if (req.display !== 'granted') return;
-                    }
-
-                    const platform = (window as Window & { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.();
-                    if (platform === "android") {
-                        await LocalNotifications.createChannel({
-                            id: notificationChannelId,
-                            name: `${prayerName} prayer alerts`,
-                            description: `Prayer-time alerts using the selected ${selectedAdhan} tone.`,
-                            importance: 5,
-                            visibility: 1,
-                            sound: nativeSound,
-                            vibration: true,
-                        });
-                    }
-                }
-                
-                setScheduledPrayers(prev => {
-                    const next = [...prev, prayerName];
-                    if (typeof window !== 'undefined') {
-                        localStorage.setItem("fj_web_scheduled_prayers", JSON.stringify(next));
-                    }
-                    return next;
-                });
-
-                if (hasPlugin && calendarQuery.data) {
-                    const notifications = [];
-                    const now = new Date();
-                    const todayIndex = calendarQuery.data.data.findIndex(d => d.date.readable.startsWith(now.getDate().toString().padStart(2, '0')));
-
-                    if (todayIndex === -1) return;
-
-                    const daysToSchedule = Math.min(7, calendarQuery.data.data.length - todayIndex);
-                    for (let i = 0; i < daysToSchedule; i++) {
-                        const dayData = calendarQuery.data.data[todayIndex + i];
-                        const timeStr = (dayData.timings as Record<string, string>)[prayerName];
-                        if (!timeStr) continue;
-                        const [hours, minutes] = timeStr.split(" ")[0].split(':').map(Number);
-                        const scheduleDate = new Date();
-                        scheduleDate.setDate(now.getDate() + i);
-                        scheduleDate.setHours(hours, minutes, 0, 0);
-                        if (i === 0 && scheduleDate < now) continue;
-
-                        notifications.push({
-                            title: `Time for ${prayerName}`,
-                            body: `It is time for ${prayerName} prayer.`,
-                            id: Math.floor(Math.random() * 1000000),
-                            schedule: { at: scheduleDate },
-                            sound: nativeSound,
-                            channelId: notificationChannelId,
-                            extra: { prayerName }
-                        });
-                    }
-
-                    if (notifications.length > 0) {
-                        await LocalNotifications.schedule({ notifications });
-                    }
-                }
-
-                toast({
-                    title: "Alert Enabled",
-                    description: hasPlugin 
-                        ? `${prayerName} notification scheduled for 7 days.` 
-                        : `${prayerName} audio alert active for current browser session.`
-                });
-            }
-        } catch (e) {
-            console.error(e);
-            // Fallback toggle state
-            if (scheduledPrayers.includes(prayerName)) {
-                setScheduledPrayers(prev => prev.filter(p => p !== prayerName));
-            } else {
-                setScheduledPrayers(prev => [...prev, prayerName]);
-            }
+            const result = await updatePrayerAlerts(next);
+            setScheduledPrayers(next);
+            toast({
+                title: isScheduled ? "Prayer alert disabled" : "Prayer alert enabled",
+                description: isScheduled
+                    ? `${prayerName} alerts are turned off.`
+                    : `${prayerName} is scheduled with the full ${selectedAdhan === "makkah" ? "Makkah" : "Madinah"} adhan for ${result.scheduled} upcoming prayer times.`,
+            });
+        } catch (notificationError: unknown) {
+            console.error("Could not update prayer alert", notificationError);
+            toast({
+                title: "Prayer alert was not changed",
+                description: notificationError instanceof Error
+                    ? notificationError.message
+                    : "Check notification and alarm permissions, then try again.",
+                variant: "destructive",
+            });
         }
     };
 
@@ -451,43 +303,27 @@ export function PrayerCard() {
     };
 
     return (
-        <div className="max-w-md mx-auto space-y-6 pb-20">
+        <div className="mx-auto max-w-xl space-y-5 pb-20">
             {/* NEXT PRAYER HERO */}
-            <div className={cn(
-                "relative overflow-hidden rounded-[2.5rem] shadow-2xl transition-all duration-1000 ease-in-out sm:rounded-[3rem]",
-                getNextPrayer ? `bg-gradient-to-br ${getNextPrayer.color}` : "bg-primary"
-            )}>
+            <div className="relative overflow-hidden rounded-[1.75rem] bg-[var(--fj-hero)] shadow-[0_28px_70px_rgba(3,31,26,0.24)] transition-all duration-500">
                 {/* Visual Decorative Circles */}
-                <div className="absolute -top-24 -right-24 w-64 h-64 bg-white/10 rounded-full blur-3xl animate-pulse" />
-                <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-black/10 rounded-full blur-2xl" />
+                <div className="absolute -right-24 -top-24 h-64 w-64 rounded-full border border-white/10" />
+                <div className="absolute -bottom-20 -left-20 h-52 w-52 rounded-full bg-secondary/10 blur-3xl" />
 
                 <div className="relative z-10 px-6 pb-10 pt-8 text-center text-white sm:px-8 sm:pb-14 sm:pt-12">
                     <div className="mb-6 flex flex-col items-center justify-center gap-2 sm:mb-8">
-                        <Select 
-                            value={activeCityName} 
-                            onValueChange={(val) => {
-                                if (val === "device") {
-                                    triggerLocationSearch();
-                                } else {
-                                    handleLocationFallback(val);
-                                }
-                            }}
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => setShowLocationPicker((current) => !current)}
+                            className="h-11 rounded-full border border-white/20 bg-white/10 px-5 text-white shadow-xl backdrop-blur-md hover:bg-white/18 hover:text-white"
+                            aria-expanded={showLocationPicker}
+                            aria-controls="prayer-location-picker"
                         >
-                            <SelectTrigger aria-label="Prayer location" className="flex items-center justify-center gap-2 bg-white/20 backdrop-blur-md w-fit mx-auto px-5 py-1.5 h-auto rounded-full border border-white/20 shadow-xl text-white text-[10px] font-black uppercase tracking-[0.2em] outline-none ring-0 focus:ring-0 focus:border-white/30 cursor-pointer">
-                                <MapPin className="h-3 w-3 text-secondary shrink-0" />
-                                <span>{activeCityName === "device" ? "My Location" : activeCityName}</span>
-                            </SelectTrigger>
-                            <SelectContent className="rounded-2xl border-white/10 shadow-2xl p-2 max-h-[300px] bg-background/95 backdrop-blur-xl">
-                                <SelectItem value="device" className="text-xs font-bold py-2 px-3 rounded-lg focus:bg-primary/10 cursor-pointer">
-                                    📍 Use GPS Location
-                                </SelectItem>
-                                {CITY_PRESETS.map(city => (
-                                    <SelectItem key={city.name} value={city.name} className="text-xs font-bold py-2 px-3 rounded-lg focus:bg-primary/10 cursor-pointer">
-                                        🕌 {city.name}, {city.country}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                            <MapPin className="mr-2 h-4 w-4 text-[var(--fj-gold)]" />
+                            <span className="text-xs font-bold">{activeCityName}</span>
+                            <span className="ml-2 text-[10px] font-semibold text-white/60">Change</span>
+                        </Button>
                     </div>
 
                     <div className="mb-6 sm:mb-8">
@@ -500,13 +336,13 @@ export function PrayerCard() {
                         </h2>
                     </div>
 
-                    <div className="group rounded-[2rem] border border-white/20 bg-white/10 px-6 py-6 shadow-2xl backdrop-blur-2xl transition-all hover:bg-white/15 sm:px-8 sm:py-8">
+                    <div className="group rounded-2xl border border-white/12 bg-white/[0.06] px-6 py-6 backdrop-blur-xl transition hover:bg-white/10 sm:px-8 sm:py-8">
                         <div className="flex flex-col gap-2">
                             <div className="flex items-center justify-center gap-2 text-white/50 mb-1">
                                 <Clock className="h-4 w-4" />
                                 <span className="text-xs uppercase font-black tracking-widest">Starts In</span>
                             </div>
-                            <div className="font-mono text-5xl font-bold tracking-tighter text-white sm:text-6xl">
+                            <div className="font-serif text-4xl font-semibold tracking-tight text-[var(--fj-gold-soft)] sm:text-5xl">
                                 {getNextPrayer ? formatCountdown(getNextPrayer.timestamp - currentTime.getTime()) : "00:00:00"}
                             </div>
                         </div>
@@ -526,9 +362,62 @@ export function PrayerCard() {
                 </div>
             </div>
 
+            {data?.source === "local" && (
+                <div role="status" className="rounded-2xl border border-primary/15 bg-primary/[0.04] px-4 py-3 text-sm text-muted-foreground">
+                    Prayer times are being calculated on this device with your selected method and Asr school.
+                </div>
+            )}
+
+            {showLocationPicker && (
+                <section id="prayer-location-picker" className="fj-surface rounded-[1.5rem] p-4 sm:p-5" aria-label="Choose prayer location">
+                    <div className="flex items-start justify-between gap-4">
+                        <div>
+                            <p className="fj-eyebrow">Prayer location</p>
+                            <h3 className="mt-1 font-serif text-xl font-semibold">Use your area or choose a city</h3>
+                            <p className="mt-1 text-xs leading-5 text-muted-foreground">Approximate location is enough. Faith Journey does not track you in the background.</p>
+                        </div>
+                        <Button type="button" size="icon" variant="ghost" className="h-10 w-10 shrink-0 rounded-full" onClick={() => setShowLocationPicker(false)} aria-label="Close location picker"><X className="h-4 w-4" /></Button>
+                    </div>
+
+                    <Button type="button" className="mt-4 min-h-12 w-full rounded-xl" onClick={() => void triggerLocationSearch()} disabled={isLocating}>
+                        <Navigation className={cn("mr-2 h-4 w-4", isLocating && "animate-pulse")} />
+                        {isLocating ? "Finding your area…" : "Use my current location"}
+                    </Button>
+
+                    <div className="relative mt-4">
+                        <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <input
+                            value={locationQuery}
+                            onChange={(event) => setLocationQuery(event.target.value)}
+                            placeholder="Search city or country"
+                            aria-label="Search prayer cities"
+                            className="h-12 w-full rounded-xl border border-border bg-background pl-10 pr-4 text-sm outline-none transition focus:border-secondary focus:ring-2 focus:ring-secondary/20"
+                        />
+                    </div>
+
+                    <div className="mt-3 grid max-h-72 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                        {filteredCities.map((city) => (
+                            <button
+                                type="button"
+                                key={city.name}
+                                onClick={() => chooseCity(city.name)}
+                                className={cn(
+                                    "min-h-12 rounded-xl border px-4 py-2.5 text-left transition hover:border-secondary/60 hover:bg-secondary/[0.06]",
+                                    activeCityName === city.name ? "border-secondary bg-secondary/[0.08]" : "border-border",
+                                )}
+                            >
+                                <span className="block text-sm font-bold text-foreground">{city.name}</span>
+                                <span className="block text-[10px] text-muted-foreground">{city.country}</span>
+                            </button>
+                        ))}
+                    </div>
+                    {!filteredCities.length && <p className="py-8 text-center text-sm text-muted-foreground">No saved city matches that search. Use current location for anywhere else.</p>}
+                </section>
+            )}
+
             {/* ADHAN & SETTINGS PANEL */}
             <div className="grid grid-cols-4 gap-4">
-                <div className="col-span-3 bg-card/60 backdrop-blur-xl border border-primary/10 rounded-[2rem] p-5 shadow-inner">
+                <div className="fj-surface col-span-3 rounded-2xl p-5">
                     <div className="flex items-center justify-between mb-4 px-1">
                         <div className="flex items-center gap-2">
                             <Volume2 className="h-4 w-4 text-primary" />
@@ -555,6 +444,7 @@ export function PrayerCard() {
 
                     <div className="flex items-center gap-3">
                         <Select value={selectedAdhan} onValueChange={(val) => {
+                            if (val !== "makkah" && val !== "madina") return;
                             setSelectedAdhan(val);
                             localStorage.setItem("fj_adhan", val);
                         }}>
@@ -592,7 +482,7 @@ export function PrayerCard() {
                 <Button
                     variant="ghost"
                     className={cn(
-                        "h-full w-full rounded-[2rem] p-0 flex flex-col justify-center gap-1 transition-all duration-500",
+                        "h-full w-full rounded-2xl p-0 flex flex-col justify-center gap-1 transition-all duration-300",
                         showSettings ? "bg-primary text-white shadow-2xl rotate-90" : "bg-primary/5 text-primary hover:bg-primary/10"
                     )}
                     onClick={() => setShowSettings(!showSettings)}
@@ -665,13 +555,13 @@ export function PrayerCard() {
                         <div
                             key={prayer.name}
                             className={cn(
-                                "group relative flex flex-col sm:flex-row items-center justify-between p-4 sm:p-6 rounded-[2rem] transition-all duration-700 border overflow-hidden gap-4 sm:gap-0",
+                                "group relative flex flex-col sm:flex-row items-center justify-between p-4 sm:p-5 rounded-2xl transition-all duration-300 border overflow-hidden gap-4 sm:gap-0",
                                 isNext
-                                    ? "bg-primary/10 border-primary/40 shadow-2xl scale-[1.02] -translate-y-1"
-                                    : "bg-card/50 backdrop-blur-md border-primary/5 hover:border-primary/10 shadow-sm"
+                                    ? "bg-secondary/10 border-secondary/35 shadow-lg"
+                                    : "bg-card/65 backdrop-blur-md border-border/70 hover:border-secondary/25 shadow-sm"
                             )}
                         >
-                            {isNext && <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-transparent" />}
+                            {isNext && <div className="absolute inset-y-0 left-0 w-1 bg-secondary" />}
 
                             <div className="flex items-center space-x-4 sm:space-x-6 relative z-10 w-full sm:w-auto">
                                 <div className={cn(
@@ -712,7 +602,7 @@ export function PrayerCard() {
                                             : "bg-primary/5 text-primary border-transparent hover:bg-primary hover:text-white hover:shadow-2xl hover:border-primary"
                                     )}
                                     onClick={() => prayer.time && toggleNotification(prayer.name)}
-                                    disabled={!prayer.time}
+                                    disabled={!prayer.time || prayer.name === "Sunrise"}
                                     aria-label={`${isScheduled ? "Disable" : "Enable"} ${prayer.name} alert`}
                                     aria-pressed={isScheduled}
                                 >

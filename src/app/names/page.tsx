@@ -216,33 +216,33 @@ export default function NamesPage() {
         <div className="min-h-screen flex flex-col bg-background font-sans transition-all duration-700">
             <Header />
 
-            <main className="flex-grow pt-24 pb-32">
+            <main className="flex-grow pb-32">
                 {/* Hero Section with Serene Calligraphy Motif */}
-                <section className="relative py-20 overflow-hidden bg-primary/5">
-                    <div className="absolute inset-0 opacity-5 pointer-events-none">
-                        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_center,_var(--primary)_1.5px,_transparent_1.5px)] bg-[length:40px_40px]" />
+                <section className="relative overflow-hidden border-b border-border/70 pb-10 pt-24 md:pb-14 md:pt-28">
+                    <div className="pointer-events-none absolute inset-0 opacity-30">
+                        <div className="absolute -right-24 top-12 h-72 w-72 rounded-full border border-secondary/20" />
                     </div>
 
                     <div className="container mx-auto px-4 text-center relative z-10">
-                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-black uppercase tracking-widest mb-6 border border-primary/10 shadow-sm animate-pulse">
-                            <Sparkles size={14} className="fill-current" />
-                            Serene Spiritual Attributes
+                        <div className="mb-4 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em] text-secondary">
+                            <Sparkles size={13} />
+                            Remember · Reflect · Recite
                         </div>
-                        <h1 className="text-4xl md:text-7xl font-serif font-black text-primary mb-6 tracking-tight">
-                            99 Names <span className="text-foreground">of Allah</span>
+                        <h1 className="mb-4 font-serif text-4xl font-semibold tracking-tight text-foreground md:text-6xl">
+                            99 Names <span className="text-secondary">of Allah</span>
                         </h1>
-                        <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed italic">
-                            "And to Allah belong the best names, so invoke Him by them."
-                            <span className="block mt-2 font-bold text-primary not-italic text-sm uppercase tracking-wider">— Surah Al-A'raf 7:180</span>
+                        <p className="mx-auto max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
+                            &ldquo;And to Allah belong the best names, so invoke Him by them.&rdquo;
+                            <span className="mt-2 block text-xs font-bold uppercase tracking-[0.18em] text-secondary">Surah Al-A&apos;raf · 7:180</span>
                         </p>
 
                         {/* Interactive Playlist Toolbar */}
-                        <div className="mt-10 flex items-center justify-center gap-4">
+                        <div className="mt-8 flex items-center justify-center gap-3">
                             <Button 
                                 onClick={togglePlayAll}
                                 className={cn(
-                                    "h-14 px-8 rounded-2xl font-black text-base shadow-xl hover:scale-105 active:scale-95 transition-all gap-2.5",
-                                    isPlayingAll ? "bg-destructive text-white hover:bg-destructive/90" : "bg-primary text-white hover:bg-primary/95"
+                                    "h-12 gap-2 rounded-xl px-6 text-sm font-bold shadow-sm transition-colors",
+                                    isPlayingAll ? "bg-destructive text-white hover:bg-destructive/90" : "bg-secondary text-secondary-foreground hover:bg-secondary/90"
                                 )}
                             >
                                 {isPlayingAll ? (
@@ -276,13 +276,13 @@ export default function NamesPage() {
                 </section>
 
                 {/* Search & Filter bar */}
-                <section className="container mx-auto px-4 -mt-8 relative z-20">
+                <section className="container relative z-20 mx-auto px-4 pt-6">
                     <div className="max-w-2xl mx-auto">
                         <div className="relative group">
                             <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" size={20} />
                             <Input
                                 placeholder="Search by transliteration, meaning or number..."
-                                className="pl-14 pr-6 h-16 rounded-2xl border-primary/20 bg-card/85 backdrop-blur-2xl shadow-xl focus-visible:ring-primary text-lg font-medium tracking-tight"
+                                className="h-12 rounded-xl border-border/80 bg-card pl-14 pr-6 text-base font-medium shadow-sm focus-visible:ring-secondary"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
@@ -443,7 +443,7 @@ export default function NamesPage() {
                                 {selectedName.transliteration}
                             </h3>
                             <p className="text-sm font-bold text-muted-foreground/80 italic mt-2.5">
-                                "{selectedName.meaning}"
+                                &ldquo;{selectedName.meaning}&rdquo;
                             </p>
                         </div>
 

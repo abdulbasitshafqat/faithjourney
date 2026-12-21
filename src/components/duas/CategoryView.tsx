@@ -1,6 +1,7 @@
 
 "use client";
 
+import { toast } from "@/hooks/use-toast";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -71,7 +72,7 @@ export default function CategoryView({ categoryKey }: { categoryKey: string }) {
 
     const handleBookmark = async (dua: Dua) => {
         if (!user) {
-            alert("Please sign in to bookmark Duas.");
+            toast({ title: "Sign in to bookmark", description: "Bookmarks are saved to your account." });
             return;
         }
 

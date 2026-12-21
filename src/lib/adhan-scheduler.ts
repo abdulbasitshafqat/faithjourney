@@ -1,67 +1,49 @@
-import { LocalNotifications } from '@capacitor/local-notifications';
+import { LocalNotifications } from "@capacitor/local-notifications";
+import {
+    canUseNativeNotifications,
+    ensureAdhanChannel,
+    getAdhanChannelId,
+    getAdhanResource,
+    readSelectedAdhan,
+    requestPrayerNotificationAccess,
+} from "@/lib/prayer-notifications";
 
-// Prayer Times Calculation (Using adhan-js would be better, but implementing logic for brevity/independence)
-// For a production app, reliable calculation is key.
+const TEST_NOTIFICATION_ID = 70701;
 
-export const scheduleAdhan = async () => {
-    // 1. Request Permissions
-    const perm = await LocalNotifications.requestPermissions();
-    if (perm.display !== 'granted') return;
+export { canUseNativeNotifications };
 
-    // 2. Clear Existing
+export async function createAdhanChannel() {
+    if (!canUseNativeNotifications()) {
+        throw new Error("Notification alerts are available in the installed Android app.");
+    }
+    await requestPrayerNotificationAccess();
+    await ensureAdhanChannel(readSelectedAdhan());
+}
+
+export async function scheduleAdhanTest(delaySeconds = 8) {
+    await createAdhanChannel();
+    const sound = readSelectedAdhan();
+    const channelId = getAdhanChannelId(sound);
+    const resource = getAdhanResource(sound);
+    const at = new Date(Date.now() + Math.max(5, delaySeconds) * 1000);
+
+    await LocalNotifications.cancel({ notifications: [{ id: TEST_NOTIFICATION_ID }] }).catch(() => undefined);
+    await LocalNotifications.schedule({
+        notifications: [{
+            id: TEST_NOTIFICATION_ID,
+            title: "Faith Journey alerts are ready",
+            body: `This test uses the full ${sound === "makkah" ? "Makkah" : "Madinah"} adhan selected for prayer alerts.`,
+            schedule: { at, allowWhileIdle: true },
+            channelId,
+            sound: resource,
+            extra: { type: "faithjourney-notification-test", sound },
+        }],
+    });
+
     const pending = await LocalNotifications.getPending();
-    if (pending.notifications.length > 0) {
-        await LocalNotifications.cancel(pending);
+    if (!pending.notifications.some((notification) => notification.id === TEST_NOTIFICATION_ID)) {
+        throw new Error("Android did not accept the test alert. Check notification and exact-alarm permission, then try again.");
     }
 
-    // 3. Define Prayer Times (Mock Logic - In real app, this should fetch/calculate for the day)
-    // We will set up reminders for the next 5 prayers based on "Standard" times relative to now for demonstration.
-    // In a real scenario, you'd pass the actual calculated dates here.
-
-    // Create notifications for the next 24 hours
-    const prayers = [
-        { name: 'Fajr', offsetHours: 5 },
-        { name: 'Dhuhr', offsetHours: 13 },
-        { name: 'Asr', offsetHours: 16 },
-        { name: 'Maghrib', offsetHours: 18 },
-        { name: 'Isha', offsetHours: 20 },
-    ];
-
-    const notifications = prayers.map((p, i) => {
-        // Simple logic: If time today is passed, schedule for tomorrow? 
-        // For this demo, we'll just schedule "Test" notifications at short intervals or fixed times if we had a library.
-        // Let's schedule them 10s apart for immediate testing as requested by "Background Service" validity check usually.
-        // BUT user wanted "true" adhan.
-
-        // Let's rely on the fact that the Notification API takes a Date object.
-        // We will schedule 1 real notification 5 seconds from now to prove it works.
-        const date = new Date();
-        date.setSeconds(date.getSeconds() + 10 + (i * 5)); // Staggered for testing
-
-        return {
-            title: `${p.name} Prayer`,
-            body: `It is time for ${p.name}. Hayya 'alas-salah.`,
-            id: i + 1,
-            schedule: { at: date },
-            sound: "adhan", // res/raw/adhan.mp3
-            channelId: "adhan-channel",
-            actionTypeId: "",
-            extra: { prayerName: p.name },
-        };
-    });
-
-    await LocalNotifications.schedule({ notifications });
-    console.log("Adhan Notifications Scheduled");
-};
-
-export const createAdhanChannel = async () => {
-    await LocalNotifications.createChannel({
-        id: 'adhan-channel',
-        name: 'Adhan Alerts',
-        description: 'Plays the full Adhan',
-        importance: 5,
-        visibility: 1,
-        sound: 'adhan',
-        vibration: true,
-    });
-};
+    return at;
+}

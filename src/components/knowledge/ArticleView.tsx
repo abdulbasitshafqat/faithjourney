@@ -7,6 +7,7 @@ import { ArrowLeft, Clock, Share2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { articles } from "@/lib/data/knowledge";
+import { shareText } from "@/lib/share";
 import { Badge } from "@/components/ui/badge";
 
 interface ArticleViewProps {
@@ -75,7 +76,7 @@ export default function ArticleView({ slug }: ArticleViewProps) {
                             <h4 className="font-serif font-bold text-lg text-foreground">Faith Journey Team</h4>
                             <p className="text-sm text-muted-foreground">Curated knowledge for spiritual growth.</p>
                         </div>
-                        <Button variant="outline" className="rounded-full border-primary/20 hover:bg-primary/5 hover:text-primary" onClick={() => navigator.share({ title: article.title, url: window.location.href })}>
+                        <Button variant="outline" className="rounded-full border-primary/20 hover:bg-primary/5 hover:text-primary" onClick={() => void shareText(article.title, `/knowledge/${article.slug}`)}>
                             <Share2 className="w-4 h-4 mr-2" /> Share Article
                         </Button>
                     </div>

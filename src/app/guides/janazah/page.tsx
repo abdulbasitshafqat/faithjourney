@@ -1,6 +1,7 @@
 "use client";
 
 import { Header } from "@/components/layout/Header";
+import { GuideExtrasBlock } from "@/components/guides/GuideExtrasBlock";
 import { Footer } from "@/components/layout/Footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { janazahGuide } from "@/lib/data/guides-content";
@@ -86,6 +87,7 @@ export default function JanazahGuidePage() {
                         ))}
                     </div>
                 </div>
+                <GuideExtrasBlock slug="janazah" />
             </main>
             <Footer />
         </div>

@@ -8,5 +8,12 @@ export function AppSplash() {
 
     if (finished) return null;
 
-    return <SplashScreen onFinish={() => setFinished(true)} />;
+    return (
+        <SplashScreen
+            onFinish={() => {
+                setFinished(true);
+                window.dispatchEvent(new Event("fj:splash-finished"));
+            }}
+        />
+    );
 }

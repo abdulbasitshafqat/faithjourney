@@ -10,7 +10,7 @@ export const namesOfAllah = [
     { id: 9, arabic: "ٱلْجَبَّارُ", transliteration: "Al-Jabbar", meaning: "The Omnipotent One" },
     { id: 10, arabic: "ٱلْمُتَكَبِّرُ", transliteration: "Al-Mutakabbir", meaning: "The Dominant One" },
     { id: 11, arabic: "ٱلْخَـٰلِقُ", transliteration: "Al-Khaliq", meaning: "The Creator" },
-    { id: 12, arabic: "ٱلْبَارِئُ", transliteration: "Al-Bari", meaning: "The Evolver" },
+    { id: 12, arabic: "ٱلْبَارِئُ", transliteration: "Al-Bari", meaning: "The Originator" },
     { id: 13, arabic: "ٱلْمُصَوِّرُ", transliteration: "Al-Musawwir", meaning: "The Flawless Shaper" },
     { id: 14, arabic: "ٱلْغَفَّارُ", transliteration: "Al-Ghaffar", meaning: "The Ever-Forgiving" },
     { id: 15, arabic: "ٱلْقَهَّارُ", transliteration: "Al-Qahhar", meaning: "The All-Prevailing One" },
