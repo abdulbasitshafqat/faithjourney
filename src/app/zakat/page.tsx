@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
 import { Calculator } from "lucide-react";
+import { AppPage, PageIntro } from "@/components/layout/AppPage";
 
 export default function ZakatPage() {
     const [assets, setAssets] = useState({
@@ -51,16 +52,8 @@ export default function ZakatPage() {
         <div className="min-h-screen flex flex-col bg-background font-sans">
             <Header />
 
-            <main className="flex-grow container mx-auto px-4 py-24">
-                <div className="text-center mb-12">
-                    <h1 className="text-4xl md:text-5xl font-serif font-bold text-primary mb-4">
-                        Zakat Calculator
-                    </h1>
-                    <p className="text-muted-foreground max-w-2xl mx-auto">
-                        Calculate your annual Zakat obligation accurately.
-                        Please consult with a scholar for specific rulings.
-                    </p>
-                </div>
+            <AppPage width="content">
+                <PageIntro eyebrow="Give with confidence" title="Zakat Calculator" description="A clear private worksheet for estimating your annual Zakat obligation. Please consult a scholar for specific rulings." />
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
                     {/* Form */}
@@ -187,7 +180,7 @@ export default function ZakatPage() {
                         </CardContent>
                     </Card>
                 </div>
-            </main>
+            </AppPage>
 
             <Footer />
         </div>

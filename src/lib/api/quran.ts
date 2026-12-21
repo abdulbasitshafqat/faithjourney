@@ -53,10 +53,17 @@ export interface VerseAudioFile {
     verseKey: string;
     globalAyahId: number;
     audioUrl: string;
+    /** Relative speaking weight for each visible Arabic word. */
+    wordWeights: number[];
 }
 
 export interface SurahAudioData {
     verseAudios: VerseAudioFile[];
+}
+
+export interface TajweedAyah {
+    numberInSurah: number;
+    text: string;
 }
 
 interface AlQuranEdition {
@@ -73,6 +80,17 @@ const RECITER_EDITIONS: Record<number, string> = {
     7: "ar.alafasy",
     3: "ar.abdurrahmaansudais",
     1: "ar.abdulbasitmurattal",
+    8: "ar.husary",
+    9: "ar.minshawi",
+    10: "ar.minshawimujawwad",
+    11: "ar.saoodshuraym",
+    12: "ar.ahmedajamy",
+    13: "ar.muhammadayyoub",
+    14: "ar.hudhaify",
+    15: "ar.muhammadjibreel",
+    16: "ar.aymanswoaid",
+    17: "ar.mahermuaiqly",
+    18: "ar.shaatree",
 };
 
 async function fetchJson<T>(url: string, label: string): Promise<T> {
@@ -191,8 +209,24 @@ export async function getSurahRecitation(surahId: number, reciterId = 7): Promis
             verseKey: `${surahId}:${ayah.numberInSurah}`,
             globalAyahId: ayah.number,
             audioUrl: ayah.audio!,
+            // The current public ayah-audio feed does not expose timestamp
+            // segments. Weighting by spoken grapheme count keeps the visual
+            // follow effect stable without inventing or storing Quran text.
+            wordWeights: ayah.text
+                .trim()
+                .split(/\s+/u)
+                .filter(Boolean)
+                .map((word) => Math.max(1, Array.from(word.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/gu, "")).length)),
         }));
     return { verseAudios };
+}
+
+export async function getTajweedAyahs(surahId: number): Promise<TajweedAyah[]> {
+    const response = await fetchJson<{ data: { ayahs: TajweedAyah[] } }>(
+        `${ALQURAN_CLOUD_BASE_URL}/surah/${surahId}/quran-tajweed`,
+        "Tajweed text",
+    );
+    return response.data.ayahs;
 }
 
 export async function getVerseOfTheDay(): Promise<{

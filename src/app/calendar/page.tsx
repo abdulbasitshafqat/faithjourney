@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { AppPage, PageIntro } from "@/components/layout/AppPage";
 
 export default function CalendarPage() {
     const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -77,15 +78,8 @@ export default function CalendarPage() {
         <div className="min-h-screen flex flex-col bg-background font-sans">
             <Header />
 
-            <main className="flex-grow container mx-auto px-4 py-24">
-                <div className="text-center mb-12">
-                    <h1 className="text-4xl md:text-5xl font-serif font-bold text-primary mb-4">
-                        Islamic Calendar
-                    </h1>
-                    <p className="text-muted-foreground max-w-2xl mx-auto">
-                        A dual-calendar view synchronized with your location for accurate Hijri and Gregorian dates.
-                    </p>
-                </div>
+            <AppPage width="content">
+                <PageIntro eyebrow="Hijri & Gregorian" title="Islamic Calendar" description="A location-aware monthly view that keeps sacred dates and everyday planning together." />
 
                 {!coords ? (
                     <Card className="max-w-4xl mx-auto bg-card/50 backdrop-blur-sm border-primary/10">
@@ -217,7 +211,7 @@ export default function CalendarPage() {
                         </div>
                     </div>
                 )}
-            </main>
+            </AppPage>
 
             <Footer />
         </div>

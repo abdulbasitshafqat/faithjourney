@@ -14,6 +14,10 @@ const withPWA = require('next-pwa')({
 
 const nextConfig: NextConfig = {
   output: 'export',
+  // Keep Android production builds isolated from a concurrently running local
+  // web preview, which also uses Next's default .next directory.
+  distDir: process.env.CAPACITOR_BUILD === 'true' ? '.next-capacitor' : '.next',
+  ...(process.env.CAPACITOR_BUILD === 'true' ? { experimental: { cpus: 1 } } : {}),
   images: {
     unoptimized: true,
   },

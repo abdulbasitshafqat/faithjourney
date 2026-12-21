@@ -9,6 +9,7 @@ import AppFlowProvider from "@/components/providers/AppFlowProvider";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { AppSplash } from "@/components/layout/AppSplash";
 import { AudioPlayerProvider } from "@/components/providers/AudioPlayerContext";
+import { LanguageProvider } from "@/components/providers/LanguageProvider";
 import { FloatingAudioPlayer } from "@/components/quran/FloatingAudioPlayer";
 import "./globals.css";
 // ... (rest remains unchanged)
@@ -130,20 +131,22 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <AppSplash />
-          <AppFlowProvider>
-            <ReactQueryProvider>
-              <FontSizeProvider>
-                <AudioPlayerProvider>
-                  {children}
-                  <BottomNav />
-                  <FloatingAudioPlayer />
-                  <ScrollToTop />
-                  <Toaster />
-                </AudioPlayerProvider>
-              </FontSizeProvider>
-            </ReactQueryProvider>
-          </AppFlowProvider>
+          <LanguageProvider>
+            <AppSplash />
+            <AppFlowProvider>
+              <ReactQueryProvider>
+                <FontSizeProvider>
+                  <AudioPlayerProvider>
+                    {children}
+                    <BottomNav />
+                    <FloatingAudioPlayer />
+                    <ScrollToTop />
+                    <Toaster />
+                  </AudioPlayerProvider>
+                </FontSizeProvider>
+              </ReactQueryProvider>
+            </AppFlowProvider>
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

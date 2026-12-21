@@ -3,7 +3,6 @@
 
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,30 +36,27 @@ export default function KnowledgePage() {
 
             <main className="flex-grow">
                 {/* Hero Section */}
-                <section className="bg-gradient-to-b from-primary/10 via-background to-background pt-32 pb-16 relative overflow-hidden">
-                    <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
-                    <div className="absolute -top-40 -right-40 w-96 h-96 bg-secondary/10 rounded-full blur-[100px] mix-blend-multiply" />
-                    <div className="absolute top-20 -left-20 w-72 h-72 bg-primary/10 rounded-full blur-[80px] mix-blend-multiply" />
+                <section className="relative overflow-hidden border-b border-border/70 pb-12 pt-24 md:pb-16 md:pt-28">
+                    <div className="pointer-events-none absolute -right-28 top-10 h-80 w-80 rounded-full border border-secondary/15" />
 
                     <div className="container mx-auto px-4 text-center relative z-10">
-                        <Badge variant="outline" className="mb-6 border-primary/20 text-primary bg-background/50 backdrop-blur-md px-4 py-1.5 text-sm font-medium rounded-full shadow-sm">
-                            <BookOpen className="w-4 h-4 mr-2" /> Islamic Learning Hub
-                        </Badge>
-                        <h1 className="text-5xl md:text-7xl font-serif font-bold text-primary mb-6 tracking-tight leading-tight">
-                            Journey Into <span className="italic text-secondary">Wisdom</span>
+                        <div className="mb-4 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em] text-secondary">
+                            <BookOpen className="h-3.5 w-3.5" /> Read · Learn · Reflect
+                        </div>
+                        <h1 className="mb-4 font-serif text-4xl font-semibold leading-tight tracking-tight text-foreground md:text-6xl">
+                            Journey into <span className="text-secondary">wisdom</span>
                         </h1>
-                        <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto leading-relaxed mb-10 font-light">
+                        <p className="mx-auto mb-8 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
                             Curated insights on history, spirituality, and the prophetic path.
                         </p>
 
                         {/* Search Bar */}
                         <div className="max-w-xl mx-auto relative group">
-                            <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
                             <div className="relative">
                                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
                                 <Input
                                     placeholder="Search topic or keyword..."
-                                    className="pl-12 h-14 rounded-full border-primary/10 bg-background/90 backdrop-blur-xl shadow-lg hover:shadow-xl focus:shadow-2xl focus:border-primary/30 transition-all font-medium text-lg"
+                                    className="h-12 rounded-xl border-border/80 bg-card pl-12 text-base font-medium shadow-sm focus:border-secondary/50 focus-visible:ring-secondary"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
@@ -71,7 +67,7 @@ export default function KnowledgePage() {
 
                 <section className="pb-24 pt-8 container mx-auto px-4">
                     {/* Category Filters */}
-                    <div className="flex flex-wrap items-center justify-center gap-3 mb-16">
+                    <div className="mb-12 flex flex-wrap items-center justify-center gap-2">
                         {CATEGORIES.map((cat) => (
                             <Button
                                 key={cat}
@@ -79,10 +75,10 @@ export default function KnowledgePage() {
                                 size="lg"
                                 onClick={() => setSelectedCategory(cat)}
                                 className={cn(
-                                    "rounded-full px-8 h-12 text-base transition-all duration-300 border-2",
+                                    "h-10 rounded-xl border px-5 text-sm transition-colors",
                                     selectedCategory === cat
-                                        ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/25 hover:bg-primary/90"
-                                        : "bg-transparent text-muted-foreground border-muted hover:border-primary/30 hover:text-foreground"
+                                        ? "border-secondary bg-secondary text-secondary-foreground hover:bg-secondary/90"
+                                        : "border-border bg-card text-muted-foreground hover:border-secondary/40 hover:text-foreground"
                                 )}
                             >
                                 {cat}
@@ -96,7 +92,7 @@ export default function KnowledgePage() {
                             <div className="flex items-center gap-3 mb-8">
                                 <div className="h-px bg-border flex-1" />
                                 <span className="text-sm font-bold uppercase tracking-widest text-muted-foreground/60 flex items-center gap-2">
-                                    <Sparkles className="h-4 w-4 text-secondary" /> Editor's Choice
+                                    <Sparkles className="h-4 w-4 text-secondary" /> Editor&apos;s Choice
                                 </span>
                                 <div className="h-px bg-border flex-1" />
                             </div>
@@ -151,7 +147,7 @@ export default function KnowledgePage() {
 
                     {displayArticles.length > 0 ? (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                            {displayArticles.map((article, idx) => (
+                            {displayArticles.map((article) => (
                                 <Link key={article.slug} href={`/knowledge/${article.slug}`}>
                                     <div className="group h-full flex flex-col bg-card rounded-[2rem] border border-border/60 hover:border-primary/30 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden relative">
                                         <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-primary/50 to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-500" />
@@ -189,7 +185,7 @@ export default function KnowledgePage() {
                                 <Search className="w-8 h-8 text-muted-foreground/50" />
                             </div>
                             <h3 className="text-xl font-bold text-foreground mb-2">No articles found</h3>
-                            <p className="text-muted-foreground max-w-sm mx-auto mb-6">We couldn't find anything matching your criteria. Try a different keyword.</p>
+                            <p className="text-muted-foreground max-w-sm mx-auto mb-6">We couldn&apos;t find anything matching your criteria. Try a different keyword.</p>
                             <Button
                                 variant="outline"
                                 className="rounded-full border-primary/20 text-primary hover:bg-primary/5"

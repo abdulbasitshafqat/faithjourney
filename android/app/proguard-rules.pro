@@ -12,6 +12,11 @@
 #   public *;
 #}
 
+# Capacitor discovers plugin permissions through runtime annotation reflection.
+# Keep both the annotation metadata and annotation interfaces intact in R8 builds.
+-keepattributes RuntimeVisibleAnnotations,RuntimeInvisibleAnnotations,AnnotationDefault
+-keep @interface com.getcapacitor.annotation.** { *; }
+
 # Uncomment this to preserve the line number information for
 # debugging stack traces.
 #-keepattributes SourceFile,LineNumberTable

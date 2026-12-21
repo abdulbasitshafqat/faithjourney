@@ -10,6 +10,9 @@ import { duasData } from '@/lib/data/duas';
 import { useWebMCP } from '@/hooks/useWebMCP';
 import { supabase } from '@/lib/supabase';
 import { Browser } from '@capacitor/browser';
+import { PermissionPrimer } from '@/components/onboarding/PermissionPrimer';
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
+import { readEnabledPrayerAlerts, shouldRefreshPrayerNotifications, syncPrayerNotifications } from '@/lib/prayer-notifications';
 
 export default function AppFlowProvider({ children }: { children: React.ReactNode }) {
     useWebMCP();
@@ -23,11 +26,15 @@ export default function AppFlowProvider({ children }: { children: React.ReactNod
 
     useEffect(() => {
         let lastBackPress = 0;
-        const isPluginAvailable = (name: string) =>
-            typeof window !== "undefined" && Boolean((window as Window & { Capacitor?: { isPluginAvailable?: (pluginName: string) => boolean } }).Capacitor?.isPluginAvailable?.(name));
+        const isPluginAvailable = (name: string) => Capacitor.isPluginAvailable(name);
 
-        const capacitor = (window as Window & { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
-        if (capacitor?.isNativePlatform?.() && "serviceWorker" in navigator) {
+        if (Capacitor.isNativePlatform()) {
+            void SystemBars.setStyle({ style: SystemBarsStyle.Dark }).catch((error) => {
+                console.warn("Could not style Android system bars.", error);
+            });
+        }
+
+        if (Capacitor.isNativePlatform() && "serviceWorker" in navigator) {
             // Clean up service workers left by older Android builds so they cannot
             // serve an outdated HTML shell with missing JavaScript chunks.
             navigator.serviceWorker.getRegistrations()
@@ -46,13 +53,30 @@ export default function AppFlowProvider({ children }: { children: React.ReactNod
                 // Since data.url could be com.faithjourney.pro://auth/callback?code=...
                 // we can convert it to https://faithjourney.pro/auth/callback?code=... for standard URL parsing
                 const normalizedUrl = new URL(urlStr.replace('com.faithjourney.pro://', 'https://faithjourney.pro/'));
+                const authError = normalizedUrl.searchParams.get('error_description') || normalizedUrl.searchParams.get('error');
+                if (authError) {
+                    localStorage.setItem('fj_auth_message', authError.replace(/\+/g, ' '));
+                    await Browser.close().catch(() => undefined);
+                    router.replace('/auth');
+                    return;
+                }
+
+                let isRecovery = normalizedUrl.searchParams.get('mode') === 'recovery' || normalizedUrl.searchParams.get('type') === 'recovery';
+                const finishAuth = async () => {
+                    await Browser.close().catch(() => undefined);
+                    if (isRecovery) {
+                        localStorage.setItem('fj_auth_recovery', '1');
+                        router.replace('/auth?recovery=1');
+                    } else {
+                        router.replace('/');
+                    }
+                };
                 
                 const code = normalizedUrl.searchParams.get('code');
                 if (code) {
                     const { error } = await supabase.auth.exchangeCodeForSession(code);
                     if (error) throw error;
-                    await Browser.close().catch(() => undefined);
-                    router.push('/');
+                    await finishAuth();
                     return;
                 }
 
@@ -60,6 +84,7 @@ export default function AppFlowProvider({ children }: { children: React.ReactNod
                 const hash = normalizedUrl.hash;
                 if (hash) {
                     const params = new URLSearchParams(hash.substring(1));
+                    isRecovery ||= params.get('type') === 'recovery';
                     const access_token = params.get('access_token');
                     const refresh_token = params.get('refresh_token');
                     if (access_token && refresh_token) {
@@ -68,12 +93,14 @@ export default function AppFlowProvider({ children }: { children: React.ReactNod
                             refresh_token
                         });
                         if (error) throw error;
-                        await Browser.close().catch(() => undefined);
-                        router.push('/');
+                        await finishAuth();
                     }
                 }
             } catch (err: unknown) {
                 console.error("Deep link auth error:", err instanceof Error ? err.message : err);
+                localStorage.setItem('fj_auth_message', err instanceof Error ? err.message : 'Sign in could not be completed.');
+                await Browser.close().catch(() => undefined);
+                router.replace('/auth');
             }
         }) : null;
 
@@ -115,9 +142,6 @@ export default function AppFlowProvider({ children }: { children: React.ReactNod
                     }
                 }
 
-                const permission = await LocalNotifications.checkPermissions();
-                if (permission.display !== "granted") return;
-
                 const pending = await LocalNotifications.getPending();
                 const dailyNotification = pending.notifications.find(n => n.id === 88888);
 
@@ -127,6 +151,9 @@ export default function AppFlowProvider({ children }: { children: React.ReactNod
                     }
                     return;
                 }
+
+                const permission = await LocalNotifications.checkPermissions();
+                if (permission.display !== "granted") return;
 
                 if (!dailyNotification) {
                     const ayat = dailyAyats[Math.floor(Math.random() * dailyAyats.length)];
@@ -164,9 +191,6 @@ export default function AppFlowProvider({ children }: { children: React.ReactNod
                     }
                 }
 
-                const permission = await LocalNotifications.checkPermissions();
-                if (permission.display !== "granted") return;
-
                 const pending = await LocalNotifications.getPending();
                 const dailyDuaNotification = pending.notifications.find(n => n.id === 99999);
 
@@ -176,6 +200,9 @@ export default function AppFlowProvider({ children }: { children: React.ReactNod
                     }
                     return;
                 }
+
+                const permission = await LocalNotifications.checkPermissions();
+                if (permission.display !== "granted") return;
 
                 if (!dailyDuaNotification) {
                     const today = new Date();
@@ -202,14 +229,40 @@ export default function AppFlowProvider({ children }: { children: React.ReactNod
             }
         };
 
-        scheduleDailyAyat();
-        scheduleDailyDua();
+        const syncSpiritualReminders = () => {
+            void scheduleDailyAyat();
+            void scheduleDailyDua();
+        };
+
+        const syncPrayerAlerts = () => {
+            const hasAlerts = readEnabledPrayerAlerts().length > 0;
+            // Do not invoke native notification APIs during ordinary startup
+            // unless the user has opted into at least one prayer alert.
+            if (!hasAlerts || !shouldRefreshPrayerNotifications()) return;
+            void syncPrayerNotifications().catch((error: unknown) => {
+                console.warn("Prayer alerts could not be refreshed. Existing scheduled alerts are preserved.", error);
+            });
+        };
+
+        const appStateListener = isPluginAvailable("App")
+            ? App.addListener("appStateChange", ({ isActive }) => {
+                if (!isActive) return;
+                syncSpiritualReminders();
+                syncPrayerAlerts();
+            })
+            : null;
+
+        syncSpiritualReminders();
+        syncPrayerAlerts();
+        window.addEventListener("faithjourney:notification-preferences", syncSpiritualReminders);
 
         return () => {
+            window.removeEventListener("faithjourney:notification-preferences", syncSpiritualReminders);
             backButtonListener?.then(listener => listener.remove()).catch(() => undefined);
             appUrlOpenListener?.then(listener => listener.remove()).catch(() => undefined);
+            appStateListener?.then(listener => listener.remove()).catch(() => undefined);
         };
     }, [pathname, router]);
 
-    return <>{children}</>;
+    return <>{children}<PermissionPrimer /></>;
 }
