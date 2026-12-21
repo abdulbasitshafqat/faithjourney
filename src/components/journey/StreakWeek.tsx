@@ -19,7 +19,7 @@ export function StreakWeek({ showExcuse = false }: { showExcuse?: boolean }) {
                 <div>
                     <p className="text-2xl font-bold text-foreground">{current} {current === 1 ? "day" : "days"}</p>
                     <p className="text-sm text-muted-foreground">
-                        {doneToday ? "Today is counted." : current > 0 ? "Do one small thing today to keep going." : "One small act starts it."}
+                        {doneToday ? "Today is counted. One small act a day is enough." : current > 0 ? "Do one small thing today to keep going." : "One small act starts it."}
                         {best > current && ` Your best is ${best}.`}
                     </p>
                 </div>

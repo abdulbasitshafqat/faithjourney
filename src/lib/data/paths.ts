@@ -59,11 +59,11 @@ export const learningPaths: LearningPath[] = [
                 slug: "prayer-river", title: "A river at your door", minutes: 2,
                 verse: { text: "Indeed, prayer prohibits immorality and wrongdoing, and the remembrance of Allah is greater.", ref: "Quran 29:45" },
                 body: [
-                    "The Prophet ﷺ asked his companions to imagine a river at someone's door, in which he bathed five times a day. Would any dirt remain on him? They said no. He told them the five prayers are like that: Allah wipes away sins through them.",
+                    "The Prophet ﷺ asked his companions to imagine a river at someone's door, in which he bathed five times a day. Would any dirt remain on him? They said no. He told them the five prayers are like that: Allah wipes away sins through them. Another hadith adds the condition that major sins are avoided. Those need their own repentance.",
                     "The image is gentle. It assumes we get dirty, and that we keep coming back to be cleaned.",
                     "If you miss the feeling of closeness, remember the place where it is nearest. The Prophet ﷺ said that a servant is closest to his Lord while in prostration, so make dua there.",
                 ],
-                refs: ["Bukhari 528", "Muslim 482"],
+                refs: ["Bukhari 528", "Muslim 233", "Muslim 482"],
                 action: "In one prayer today, stay in your last sujood for one extra dua.",
                 reflect: "What do I most want to ask Allah for in sujood today?",
                 quiz: [
@@ -93,7 +93,7 @@ export const learningPaths: LearningPath[] = [
                 body: [
                     "The Prophet ﷺ compared someone who remembers his Lord and someone who does not to the living and the dead. Remembrance is what keeps the heart alive.",
                     "One simple habit comes straight after each prayer: SubhanAllah 33 times, Alhamdulillah 33 times and Allahu Akbar 33 times, then completing the hundred with La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa huwa ala kulli shay'in qadir.",
-                    "The narration says the sins of the one who does this are forgiven, even if they are like the foam of the sea.",
+                    "The narration says the sins of the one who does this are forgiven, even if they are like the foam of the sea. Scholars explain this as minor sins. Major sins need repentance, and wrongs done to people must be put right.",
                 ],
                 refs: ["Bukhari 6407", "Muslim 597"],
                 action: "Say the 33-33-33 after your next prayer. The Tasbih counter can keep count.",
@@ -196,7 +196,7 @@ export const learningPaths: LearningPath[] = [
                 body: [
                     "Allah places good treatment of parents right after worshipping Him alone. Then He names the smallest sound of irritation and forbids it.",
                     "The verse speaks about parents reaching old age, when roles reverse and patience is tested most.",
-                    "The next verse teaches a dua for them: \"My Lord, have mercy upon them as they brought me up when I was small.\" You can make it whether they are alive or have passed away, near or far.",
+                    "The next verse teaches a dua for them: \"My Lord, have mercy upon them as they brought me up when I was small.\" Muslims make it for their parents in life and after death. If your parents are not Muslim, be kind to them and ask Allah to guide them while they live.",
                 ],
                 refs: ["Quran 17:24"],
                 action: "Call or sit with a parent today, or make this dua for them.",
@@ -259,7 +259,7 @@ export const learningPaths: LearningPath[] = [
     {
         slug: "quran-stories",
         title: "Stories from the Quran",
-        description: "Seven moments from the lives of the prophets, told only from what the Quran says.",
+        description: "Seven moments from the lives of the prophets, told from the Quran, with one detail from Sahih al-Bukhari.",
         lessons: [
             {
                 slug: "yusuf-well", title: "Yusuf and the well", minutes: 3,
@@ -313,7 +313,7 @@ export const learningPaths: LearningPath[] = [
                 slug: "musa-shade", title: "Musa in the shade", minutes: 2,
                 verse: { text: "My Lord, indeed I am, for whatever good You would send down to me, in need.", ref: "Quran 28:24" },
                 body: [
-                    "Musa had fled Egypt with nothing. At the well of Madyan he saw two women holding back their flock while other shepherds watered theirs. (28:23)",
+                    "Musa had fled Egypt in fear for his life. At the well of Madyan he saw two women holding back their flock while other shepherds watered theirs. (28:23)",
                     "He was a tired stranger with troubles of his own. He watered their animals anyway, asked them for nothing, and went back to the shade.",
                     "There he made one of the most humble duas in the Quran. One of the two women then came back with an invitation from her father, and Musa found safety, work and a family. (28:25-28)",
                 ],

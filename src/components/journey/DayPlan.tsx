@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CheckCircle2, Circle } from "lucide-react";
 import { duaOfTheDay, nextLesson, verseOfTheDay } from "@/lib/daily";
+import { duaCategories } from "@/lib/data/duas";
 import { lessonHref } from "@/lib/data/paths";
 import { dayKey } from "@/lib/dates";
 import { completeItem, useJourney, type DailyItem } from "@/lib/journey/store";
@@ -19,7 +20,7 @@ export function DayPlan() {
     const items: { id: DailyItem; title: string; detail: string; href: string }[] = [
         { id: "verse", title: "Read today's verse", detail: `${verse.surahName} ${verse.key}`, href: "/journey#verse" },
         { id: "lesson", title: !lesson ? "Revisit a lesson" : done.includes("lesson") ? "Today's lesson" : lesson.title, detail: !lesson ? "You have finished every path" : done.includes("lesson") ? `Next up: ${lesson.title}` : `${lesson.pathTitle}, ${lesson.minutes} min`, href: lesson ? lessonHref(lesson) : "/learn" },
-        { id: "dua", title: "Learn a dua", detail: dua.reference ? `Ref: ${dua.reference}` : "Dua of the day", href: "/journey#dua" },
+        { id: "dua", title: "Learn a dua", detail: (duaCategories[dua.category_id as keyof typeof duaCategories] ?? "Dua of the day").split(" (")[0], href: "/journey#dua" },
         { id: "dhikr", title: "Say your dhikr", detail: "33, 33 and 33 on the tasbih", href: "/tasbih" },
     ];
 

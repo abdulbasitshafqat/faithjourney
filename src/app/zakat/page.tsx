@@ -43,17 +43,17 @@ export default function ZakatPage() {
     return (
         <PageShell>
             <div className="mx-auto max-w-5xl">
-                <PageTitle title="Zakat Calculator">Work out what is due after one lunar year. Use one currency throughout. Nothing you type leaves this page.</PageTitle>
+                <PageTitle title="Zakat Calculator">For cash, gold, silver, trade goods and investments, after one lunar year. Crops and livestock have their own rules. Use one currency throughout. Nothing you type leaves this page.</PageTitle>
                 <div className="grid items-start gap-12 lg:grid-cols-[1.2fr_1fr]">
                     <div className="space-y-12">
                         <section className="space-y-5">
                             <h2 className="font-serif text-2xl font-bold text-primary">1. Today&apos;s nisab</h2>
-                            <p className="leading-relaxed text-muted-foreground">Zakat is due only if your wealth reaches nisab. Look up today&apos;s metal price per gram and enter it here.</p>
+                            <p className="leading-relaxed text-muted-foreground">Zakat is due only if your wealth reaches nisab. Scholars use silver or gold as the measure, so follow the one you were taught. Look up today&apos;s price per gram in your own currency and enter it here.</p>
                             <div role="radiogroup" aria-label="Nisab basis" className="grid gap-3 sm:grid-cols-2">
                                 {(["silver", "gold"] as const).map((option) => (
                                     <button key={option} type="button" role="radio" aria-checked={basis === option} onClick={() => setBasis(option)} className={cn("min-h-16 rounded-xl border-2 p-4 text-left", basis === option ? "border-primary bg-primary/10" : "border-border bg-card")}>
                                         <span className="block font-bold capitalize">{option}</span>
-                                        <span className="text-sm text-muted-foreground">{NISAB_GRAMS[option]} g{option === "silver" && ". Lower, so more people give"}</span>
+                                        <span className="text-sm text-muted-foreground">{NISAB_GRAMS[option]} g{option === "silver" ? ", the lower threshold" : ", the higher threshold"}</span>
                                     </button>
                                 ))}
                             </div>

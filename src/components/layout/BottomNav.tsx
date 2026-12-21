@@ -33,7 +33,7 @@ export function BottomNav() {
                             aria-current={isActive ? "page" : undefined}
                             className={cn(
                                 "relative flex min-h-[3.9rem] flex-1 flex-col items-center justify-center rounded-xl px-2 py-1 transition-all duration-200",
-                                isActive ? "text-secondary" : "text-muted-foreground hover:text-foreground"
+                                isActive ? "text-[var(--fj-gold-text)]" : "text-muted-foreground hover:text-foreground"
                             )}
                         >
                             <div
@@ -44,7 +44,7 @@ export function BottomNav() {
                             >
                                 <link.icon className="h-[1.35rem] w-[1.35rem]" strokeWidth={isActive ? 2.3 : 1.8} />
                             </div>
-                            <span className="text-[10px] font-bold tracking-wide opacity-90">{link.name}</span>
+                            <span className="text-[11px] font-bold tracking-wide">{link.name}</span>
                             {isActive && <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-secondary" />}
                         </Link>
                     );

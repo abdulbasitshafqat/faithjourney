@@ -93,6 +93,7 @@
   --fj-hero: #0b493b;
   --fj-hero-soft: #17604d;
   --fj-gold: #d1aa68;
+  --fj-gold-text: #815e23;
   --fj-gold-soft: #f2ddae;
   --fj-on-dark: #fff4dc;
   --fj-surface-raised: rgba(255, 253, 247, 0.86);
@@ -139,6 +140,7 @@
   --fj-hero: #082c24;
   --fj-hero-soft: #0d3a30;
   --fj-gold: #d8b476;
+  --fj-gold-text: #d2ad6d;
   --fj-gold-soft: #f1d59d;
   --fj-on-dark: #fff0cf;
   --fj-surface-raised: rgba(9, 44, 36, 0.9);
@@ -247,7 +249,7 @@
   }
 
   .fj-eyebrow {
-    color: var(--secondary);
+    color: var(--fj-gold-text);
     font-size: .68rem;
     font-weight: 800;
     letter-spacing: .22em;
@@ -281,7 +283,7 @@
     display: inline-flex;
     align-items: center;
     gap: .35rem;
-    color: var(--secondary);
+    color: var(--fj-gold-text);
     font-size: .75rem;
     font-weight: 800;
     letter-spacing: .08em;

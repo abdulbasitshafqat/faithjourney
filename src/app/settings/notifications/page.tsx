@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Bell, Volume2, PlayCircle, CircleCheck, Sun, Sunset, Moon, Sparkles } from "lucide-react";
 import { useState, useEffect } from "react";
 import { canUseNativeNotifications, createAdhanChannel, scheduleAdhanTest } from "@/lib/adhan-scheduler";
-import { PRAYER_NAMES, readEnabledPrayerAlerts, updatePrayerAlerts } from "@/lib/prayer-notifications";
+import Link from "next/link";
+import { ALERT_DAYS, PRAYER_NAMES, readEnabledPrayerAlerts, updatePrayerAlerts } from "@/lib/prayer-notifications";
 import { toast } from "@/hooks/use-toast";
 import { Switch } from "@/components/ui/switch";
 import { LocalNotifications } from "@capacitor/local-notifications";
@@ -166,6 +167,17 @@ export default function NotificationSettingsPage() {
         }
     };
 
+    // Reads the last successful sync, so the date is what the phone really holds.
+    const [alertsUntil, setAlertsUntil] = useState<string | null>(null);
+    useEffect(() => {
+        const timer = window.setTimeout(() => {
+            const synced = Date.parse(localStorage.getItem("fj_prayer_alerts_last_sync") ?? "");
+            setAlertsUntil(Number.isFinite(synced) && readEnabledPrayerAlerts().length
+                ? new Date(synced + (ALERT_DAYS - 1) * 86_400_000).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "long" }) : null);
+        }, 800);
+        return () => window.clearTimeout(timer);
+    }, [preferences]);
+
     const prayerConfig = [
         { key: "Fajr" as const, name: "Fajr", icon: Moon, color: "text-blue-900" },
         { key: "Dhuhr" as const, name: "Dhuhr", icon: Sun, color: "text-cyan-500" },
@@ -218,11 +230,14 @@ export default function NotificationSettingsPage() {
                                         </div>
                                     </div>
                                     <Switch 
+                                        aria-label={`${p.name} alert`}
                                         checked={preferences[p.key]} 
                                         onCheckedChange={(val) => savePreference(p.key, val)}
                                     />
                                 </div>
                             ))}
+                            {alertsUntil && <p className="px-1 text-sm leading-6 text-muted-foreground">Alerts are set until <strong className="text-foreground">{alertsUntil}</strong>. Open the app before then and they renew by themselves.</p>}
+                            <p className="px-1 text-sm leading-6 text-muted-foreground">Times come from your method, Asr school and city in <Link href="/prayer-times" className="font-bold text-primary underline underline-offset-4">Prayer times</Link>.</p>
                         </CardContent>
                     </Card>
 

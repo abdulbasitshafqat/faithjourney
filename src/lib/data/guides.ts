@@ -16,7 +16,7 @@ export const guides: Guide[] = [
     {
         slug: "new-to-prayer", title: "New to Islam: Your First Steps", category: "Prayer", minutes: 5,
         description: "A gentle first-week plan for new Muslims and anyone returning to their faith: the shahada, purification, prayer and what to learn next.",
-        summary: ["Start with the shahada and the five daily prayers.", "Learn one thing at a time. Nobody expects everything in week one.", "Past sins are wiped away when a person enters Islam."],
+        summary: ["Start with the shahada and the five daily prayers.", "The five prayers begin from your first day. Pray with what you know while you learn the rest.", "Past sins are wiped away when a person enters Islam."],
         sections: [
             {
                 title: "The testimony of faith", intro: "A person enters Islam by saying these words sincerely, understanding what they mean.",
@@ -27,8 +27,8 @@ export const guides: Guide[] = [
                 title: "A calm first week",
                 steps: [
                     { title: "Day 1: Take a full bath (ghusl)", text: "Many scholars require it on entering Islam and others recommend it. Follow the ghusl guide." },
-                    { title: "Day 2: Learn wudu", text: "Practise the steps once without rushing. Keep the wudu guide open beside you." },
-                    { title: "Days 3 and 4: Learn the movements of prayer", text: "Follow along with the prayer guide. If you do not know the words yet, pray with what you know and keep learning." },
+                    { title: "Day 2: Learn wudu", text: "Then pray each prayer in its time, copying the movements. Until you know Al-Fatihah, the Prophet ﷺ taught a man who could not recite to say SubhanAllah, Alhamdulillah, La ilaha illallah and Allahu Akbar.", refs: ["Abu Dawud 832"] },
+                    { title: "Days 3 and 4: Learn the movements of prayer", text: "You are already praying from day one. Now practise each position with the prayer guide." },
                     { title: "Day 5: Al-Fatihah, one line at a time", text: "Listen to it in the Quran section and repeat after the reciter." },
                     { title: "Day 6: Find people", text: "Visit a local mosque or find a teacher you trust. Learning with others is easier than learning alone." },
                     { title: "Day 7: Look back", text: "Write down one thing that helped and one question to ask." },
@@ -42,12 +42,12 @@ export const guides: Guide[] = [
             { q: "Do I have to make up prayers from before I was Muslim?", a: "No. Islam wipes away what came before it (Sahih Muslim 121)." },
             { q: "What if my family does not accept it?", a: "Stay kind and patient with them. The Quran asks us to keep good company with parents even when they disagree with our faith (31:15)." },
         ],
-        refs: ["Bukhari 8", "Bukhari 39", "Bukhari 1395", "Muslim 121", "Quran 31:15"], related: ["salah", "wudu", "ghusl"],
+        refs: ["Bukhari 8", "Bukhari 39", "Bukhari 1395", "Muslim 121", "Abu Dawud 832", "Quran 31:15"], related: ["salah", "wudu", "ghusl"],
     },
     {
         slug: "ghusl", title: "Ghusl: The Full Bath", category: "Purification", minutes: 4,
         description: "When ghusl is required, the simple minimum and the full Sunnah method, step by step.",
-        summary: ["Ghusl is required after sexual activity, a wet dream with discharge, menstruation and postnatal bleeding.", "The minimum is intention and water reaching the whole body. Some schools also require rinsing the mouth and nose.", "Tight braids do not have to be undone after janabah."],
+        summary: ["Ghusl is required after intercourse, ejaculation, a wet dream with discharge, menstruation and postnatal bleeding.", "The minimum is intention and water reaching the whole body. Some schools also require rinsing the mouth and nose.", "Tight braids do not have to be undone after janabah."],
         sections: [
             { title: "When it is required", points: ["After intercourse, or after ejaculation.", "After a wet dream, if there is discharge.", "When menstruation or postnatal bleeding ends.", "Ghusl before Friday prayer is strongly encouraged, and some scholars consider it required."], refs: ["Quran 5:6", "Bukhari 130", "Bukhari 877"] },
             {
@@ -63,9 +63,9 @@ export const guides: Guide[] = [
             },
         ],
         mistakes: ["Leaving something waterproof, such as nail polish or thick waterproof make-up, on the skin or nails.", "Doubting endlessly. Once water has covered the body, stop.", "Wasting water."],
-        differences: ["Rinsing the mouth and nose is obligatory in the Hanafi and Hanbali schools and recommended in the Maliki and Shafi'i schools.", "Many scholars say undoing braids is better at the end of menstruation, even though it is not needed after janabah."],
+        differences: ["Intention is a condition in the Maliki, Shafi'i and Hanbali schools. In the Hanafi school it is a sunnah.", "The Maliki school also requires rubbing the skin and washing without long gaps.", "Rinsing the mouth and nose is obligatory in the Hanafi and Hanbali schools and recommended in the Maliki and Shafi'i schools.", "Many scholars say undoing braids is better at the end of menstruation, even though it is not needed after janabah."],
         faqs: [
-            { q: "Does an ordinary shower count?", a: "Yes, if you intend ghusl and water reaches all of your body. Rinse your mouth and nose as well, so that it is valid in every school." },
+            { q: "Does an ordinary shower count?", a: "Yes, if you intend ghusl and water reaches all of your body. Rinse your mouth and nose, rub your skin as you wash and do not leave long gaps, and you cover what each school asks for." },
             { q: "Do I need wudu after ghusl?", a: "If you made wudu as part of it and nothing broke it, no." },
             { q: "Do I have to undo my braids?", a: "Not after janabah. Umm Salamah asked this, and the Prophet ﷺ told her three handfuls of water over the head were enough (Sahih Muslim 330)." },
         ],
@@ -74,11 +74,11 @@ export const guides: Guide[] = [
     {
         slug: "tayammum", title: "Tayammum: Purity Without Water", category: "Purification", minutes: 3,
         description: "How and when to use clean earth in place of wudu or ghusl when water is unavailable or harmful.",
-        summary: ["Use it when there is no water, or when water would harm you.", "One touch of clean earth, then wipe the face and hands.", "It takes the place of both wudu and ghusl until the reason ends."],
+        summary: ["Use it when there is no water, or when water would harm you.", "Touch clean earth, then wipe the face and hands. Some schools use a second touch and wipe to the elbows.", "It takes the place of both wudu and ghusl until the reason ends."],
         sections: [
             { title: "When you can use it", points: ["You cannot find enough water after looking for it.", "Using water would harm you or delay your recovery, based on medical advice or clear experience.", "It is dangerously cold and you have no way to warm the water.", "You need the little water you have for drinking."], refs: ["Quran 4:43", "Quran 5:6", "Abu Dawud 334"] },
             {
-                title: "How to do it",
+                title: "How to do it", intro: "This is the one-touch method in Sahih al-Bukhari 338, followed by the Hanbali school. In the Hanafi and Shafi'i schools, touch the earth a second time and wipe both arms up to the elbows.",
                 steps: [
                     { title: "Intention", text: "Intend purification, and say Bismillah." },
                     { title: "Touch clean earth", text: "Lightly strike clean earth, sand or stone with both palms, then blow or shake off the extra dust.", refs: ["Bukhari 338"] },
@@ -86,20 +86,20 @@ export const guides: Guide[] = [
                     { title: "Wipe the hands", text: "Wipe the back of each hand with the palm of the other.", refs: ["Bukhari 338"] },
                 ],
             },
-            { title: "What ends it", points: ["Anything that breaks wudu.", "Finding water, or being able to use it again."], refs: ["Abu Dawud 332"] },
+            { title: "What ends it", points: ["Anything that breaks wudu.", "Finding water, or being able to use it again."], refs: ["Abu Dawud 332", "Abu Dawud 333"] },
         ],
         mistakes: ["Rolling in dust or covering the arms in soil. The Prophet ﷺ showed that a light wipe is enough.", "Using tayammum to save time when water is available.", "Letting the prayer time pass while waiting for water. The earth was made a means of purification for us."],
         differences: ["The Hanafi and Shafi'i schools use two strikes and wipe the arms to the elbows. The Hanbali school uses one strike, wiping the face and hands.", "Some schools require dust that sticks to the hands. Others accept any natural earth surface, including stone."],
         faqs: [
-            { q: "Can I pray several prayers with one tayammum?", a: "The Hanafi school allows it until it is broken. Others require a new tayammum for each obligatory prayer." },
-            { q: "If I find water later, do I repeat the prayer?", a: "If you prayed correctly with tayammum and the time has passed, you do not repeat it." },
+            { q: "Can I pray several prayers with one tayammum?", a: "The Hanafi school allows it until it is broken. The Maliki and Shafi'i schools ask for a new one for each obligatory prayer. The Hanbali school allows several within one prayer time." },
+            { q: "If I find water later, do I repeat the prayer?", a: "No, if you prayed correctly. Two companions once found water while there was still time. One repeated the prayer and one did not, and the Prophet ﷺ approved of both (Sunan Abi Dawud 338)." },
         ],
-        refs: ["Quran 4:43", "Quran 5:6", "Bukhari 335", "Bukhari 338", "Abu Dawud 332", "Abu Dawud 334"], related: ["wudu", "ghusl", "travel-prayer"],
+        refs: ["Quran 4:43", "Quran 5:6", "Bukhari 335", "Bukhari 338", "Abu Dawud 332", "Abu Dawud 333", "Abu Dawud 334", "Abu Dawud 338"], related: ["wudu", "ghusl", "travel-prayer"],
     },
     {
         slug: "jumuah", title: "Friday Prayer (Jumu'ah)", category: "Special prayers", minutes: 4,
         description: "Friday from start to finish: preparation, the khutbah, the prayer, the special hour and what to do if you miss it.",
-        summary: ["Friday is the best day of the week.", "Bathe, go early, and stay silent during the khutbah.", "If you miss it, pray four rak'ahs of Dhuhr."],
+        summary: ["Friday is the best day of the week.", "Bathe, go early, and stay silent during the khutbah.", "If you miss it, pray Dhuhr instead."],
         sections: [
             { title: "Who attends", points: ["It is obligatory in congregation for adult Muslim men who are resident and able.", "Women, children, travellers and the sick are not obliged. If they attend, it counts for them in place of Dhuhr."], refs: ["Quran 62:9", "Abu Dawud 1067"] },
             {
@@ -110,7 +110,7 @@ export const guides: Guide[] = [
                     { title: "Do not push between people", text: "Sit where there is space and pray what you can.", refs: ["Bukhari 883"] },
                     { title: "Listen in silence", text: "Do not speak during the khutbah, even to tell someone else to be quiet. Put your phone away.", refs: ["Bukhari 934", "Muslim 857"] },
                     { title: "Pray two rak'ahs with the imam", text: "He recites aloud. If you catch at least one full rak'ah with him, complete the second after his salam." },
-                    { title: "Look for the special hour", text: "There is a short time on Friday when dua is answered. Many scholars look for it in the last hour before Maghrib.", refs: ["Bukhari 935"] },
+                    { title: "Look for the special hour", text: "There is a short time on Friday when dua is answered. Many scholars look for it in the last hour of the afternoon.", refs: ["Bukhari 935", "Abu Dawud 1048"] },
                     { title: "Send blessings on the Prophet ﷺ", text: "He asked us to do this often on Friday.", refs: ["Abu Dawud 1047"] },
                 ],
             },
@@ -118,10 +118,10 @@ export const guides: Guide[] = [
         mistakes: ["Talking or scrolling during the khutbah.", "Arriving when the prayer is about to start and stepping over people.", "Carrying on with business after the adhan. The Quran says to leave trade and come."],
         differences: ["If you catch less than one rak'ah with the imam, most schools say to complete four as Dhuhr. The Hanafi school says to complete it as Jumu'ah."],
         faqs: [
-            { q: "What if I miss Jumu'ah?", a: "Pray four rak'ahs of Dhuhr. Missing it repeatedly without a reason is serious, so plan your Fridays around it." },
+            { q: "What if I miss Jumu'ah?", a: "Pray Dhuhr: four rak'ahs, or two if you are a traveller who may shorten. Missing it repeatedly without a reason is serious, so plan your Fridays around it." },
             { q: "Can I travel on a Friday?", a: "Yes. If Jumu'ah is required of you, it is safest to leave well before its time or after praying it." },
         ],
-        refs: ["Quran 62:9", "Quran 62:10", "Bukhari 877", "Bukhari 881", "Bukhari 883", "Bukhari 934", "Bukhari 935", "Muslim 854", "Muslim 857", "Abu Dawud 1047", "Abu Dawud 1067"], related: ["salah", "ghusl", "sujud-as-sahw"],
+        refs: ["Quran 62:9", "Quran 62:10", "Bukhari 877", "Bukhari 881", "Bukhari 883", "Bukhari 934", "Bukhari 935", "Muslim 854", "Muslim 857", "Abu Dawud 1047", "Abu Dawud 1048", "Abu Dawud 1067"], related: ["salah", "ghusl", "sujud-as-sahw"],
     },
     {
         slug: "travel-prayer", title: "Prayer While Travelling", category: "Special prayers", minutes: 4,
@@ -129,7 +129,7 @@ export const guides: Guide[] = [
         summary: ["Dhuhr, Asr and Isha become two rak'ahs. Fajr and Maghrib do not change.", "Shortening is a gift from Allah. The Prophet ﷺ told us to accept it.", "Most schools allow combining Dhuhr with Asr and Maghrib with Isha on a journey."],
         sections: [
             { title: "Shortening (qasr)", points: ["Fajr: 2, unchanged.", "Dhuhr: 4 becomes 2.", "Asr: 4 becomes 2.", "Maghrib: 3, unchanged.", "Isha: 4 becomes 2.", "It begins once you leave the built-up area of your town. Behind a resident imam, pray the full number."], refs: ["Quran 4:101", "Muslim 686", "Bukhari 1090"] },
-            { title: "Combining (jam')", points: ["Pray Dhuhr and Asr together, in the time of either one.", "Pray Maghrib and Isha together, in the time of either one.", "Keep them in order, and shorten the four-rak'ah prayers.", "Fajr is never combined."], refs: ["Bukhari 1107", "Bukhari 1112", "Abu Dawud 1220"] },
+            { title: "Combining (jam')", intro: "The Maliki, Shafi'i and Hanbali schools allow this on a journey. In the Hanafi school, pray each one in its own time: the first near the end of its time, the next at the start of its own.", points: ["Pray Dhuhr and Asr together, in the time of either one.", "Pray Maghrib and Isha together, in the time of either one.", "Keep them in order, and shorten the four-rak'ah prayers.", "Fajr is never combined."], refs: ["Bukhari 1107", "Bukhari 1112", "Abu Dawud 1220"] },
             {
                 title: "On a plane or train",
                 steps: [
@@ -140,7 +140,7 @@ export const guides: Guide[] = [
             },
         ],
         mistakes: ["Shortening Maghrib or Fajr.", "Delaying every prayer until you get home.", "Shortening when you pray behind a resident imam."],
-        differences: ["Distance: many scholars use about 80 km or more.", "Length of stay: the Maliki, Shafi'i and Hanbali schools stop shortening at about four days, and the Hanafi school at fifteen, if you know your plans in advance.", "Combining: the Hanafi school does not combine in one time, except at Arafah and Muzdalifah. It allows praying one prayer at the end of its time and the next at the start of its own."],
+        differences: ["Distance: many scholars use about 80 km or more.", "Length of stay: the Hanafi school lets you shorten if you plan to stay less than fifteen days. The other three set a limit of about four days but count it differently, for example whether the days of arrival and departure are included. Ask about yours before a long stay.", "Combining: the Hanafi school does not combine in one time, except at Arafah and Muzdalifah. It allows praying one prayer at the end of its time and the next at the start of its own."],
         faqs: [
             { q: "Do I pray the sunnah prayers when travelling?", a: "The Prophet ﷺ kept the two before Fajr and the Witr. The others are optional on a journey." },
             { q: "Which direction do I face on a plane?", a: "Do your best to find the qibla. If you cannot, pray towards the direction you think is most likely." },
@@ -150,12 +150,12 @@ export const guides: Guide[] = [
     {
         slug: "sujud-as-sahw", title: "Mistakes in Prayer (Sujud as-Sahw)", category: "Prayer", minutes: 4,
         description: "Forgot a rak'ah, added one or lost count? How to fix it with the two prostrations of forgetfulness.",
-        summary: ["Two extra prostrations make up for common mistakes.", "If you are unsure how many you prayed, build on the lower number.", "The Prophet ﷺ forgot in prayer too, so there is no shame in it."],
+        summary: ["Two extra prostrations make up for common mistakes.", "Whether you do it before or after the salam depends on your school and the mistake. Both come from the Sunnah.", "The Prophet ﷺ forgot in prayer too, so there is no shame in it."],
         sections: [
             {
-                title: "What to do in each case",
+                title: "What to do in each case", intro: "Each case follows the hadith it cites. The Hanafi school makes the prostrations after one salam every time.",
                 steps: [
-                    { title: "I lost count: was it three or four?", text: "Drop the doubt and build on what you are sure of, which is the lower number. Complete the prayer, then make two prostrations before the salam.", refs: ["Muslim 571"] },
+                    { title: "I lost count: was it three or four?", text: "If you have no strong feeling either way, build on the lower number and prostrate twice before the salam. If you lean clearly to one answer, the Hanafi and some other scholars say to act on it, complete the prayer and prostrate after the salam.", refs: ["Muslim 571", "Bukhari 401"] },
                     { title: "I forgot the first sitting", text: "If you have fully stood up, carry on. Make two prostrations before the salam.", refs: ["Bukhari 1224"] },
                     { title: "I prayed an extra rak'ah", text: "If you realise during it, sit down straight away. If you realise after finishing, make two prostrations.", refs: ["Bukhari 1226"] },
                     { title: "I ended the prayer too early", text: "If you realise soon after, get up, complete what is missing, give salam, then make two prostrations.", refs: ["Bukhari 1229"] },
@@ -177,7 +177,7 @@ export const guides: Guide[] = [
             { q: "What if I remember after leaving the prayer?", a: "If it was very recent, do it. If a long time has passed, many scholars say the prayer is still valid as long as no pillar was missed." },
             { q: "What if I make a mistake behind the imam?", a: "Follow the imam. You do not prostrate separately for your own small mistakes." },
         ],
-        refs: ["Muslim 571", "Muslim 572", "Bukhari 1224", "Bukhari 1226", "Bukhari 1229"], related: ["salah", "jumuah", "travel-prayer"],
+        refs: ["Muslim 571", "Muslim 572", "Bukhari 401", "Bukhari 1224", "Bukhari 1226", "Bukhari 1229"], related: ["salah", "jumuah", "travel-prayer"],
     },
     {
         slug: "tahajjud-witr", title: "Tahajjud and Witr", category: "Special prayers", minutes: 4,
@@ -189,7 +189,7 @@ export const guides: Guide[] = [
                 title: "How to pray it",
                 steps: [
                     { title: "Pray two by two", text: "Give salam after every two rak'ahs. There is no required number.", refs: ["Bukhari 990"] },
-                    { title: "Stay longer in sujood", text: "Make dua in any language you are comfortable with, especially if this is a voluntary prayer.", refs: ["Muslim 482"] },
+                    { title: "Stay longer in sujood", text: "Ask Allah for what you need. Scholars differ on using a language other than Arabic inside the prayer, so if you are unsure, make that dua after the salam.", refs: ["Muslim 482"] },
                     { title: "End with Witr", text: "Make Witr the last prayer of your night: one or three rak'ahs, or more in odd numbers.", refs: ["Bukhari 998"] },
                     { title: "Add the qunut dua in Witr", text: "The Prophet ﷺ taught these words to his grandson al-Hasan (RA).", arabic: "اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ وَعَافِنِي فِيمَنْ عَافَيْتَ وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ وَبَارِكْ لِي فِيمَا أَعْطَيْتَ وَقِنِي شَرَّ مَا قَضَيْتَ إِنَّكَ تَقْضِي وَلَا يُقْضَى عَلَيْكَ وَإِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ وَلَا يَعِزُّ مَنْ عَادَيْتَ تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ", transliteration: "Allahumma ihdini fiman hadayt, wa 'afini fiman 'afayt, wa tawallani fiman tawallayt, wa barik li fima a'tayt, wa qini sharra ma qadayt, innaka taqdi wa la yuqda 'alayk, wa innahu la yadhillu man walayt, wa la ya'izzu man 'adayt, tabarakta Rabbana wa ta'alayt.", meaning: "O Allah, guide me among those You have guided, grant me well-being among those You have granted it, take me into Your care among those in Your care, bless me in what You have given, and protect me from the evil of what You have decreed. You decree and none decrees over You. Whoever You befriend is not humiliated, and whoever You oppose is not honoured. Blessed are You, our Lord, and Exalted.", refs: ["Abu Dawud 1425"] },
                 ],
@@ -235,7 +235,7 @@ export const guides: Guide[] = [
             {
                 title: "The morning of Eid",
                 steps: [
-                    { title: "Give Zakat al-Fitr (Eid al-Fitr only)", text: "About three kilograms of staple food for each person in the household, or its value according to scholars who allow that. Give it before the prayer.", refs: ["Bukhari 1503", "Abu Dawud 1609"] },
+                    { title: "Give Zakat al-Fitr (Eid al-Fitr only)", text: "Give one sa' of staple food for each person in the household. That is a measure of volume, about 2.5 to 3 kg depending on the food. The Hanafi school also allows its value in money. Give it before the prayer.", refs: ["Bukhari 1503", "Abu Dawud 1609"] },
                     { title: "Bathe and wear your best", text: "Choose clean, modest clothes." },
                     { title: "Eat dates before Eid al-Fitr", text: "The Prophet ﷺ ate an odd number of dates before going out. For Eid al-Adha, many scholars recommend eating after the prayer.", refs: ["Bukhari 953"] },
                     { title: "Say the takbir on the way", text: "A widely used wording is below.", arabic: "اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ لَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ وَلِلَّهِ الْحَمْدُ", transliteration: "Allahu Akbar, Allahu Akbar, la ilaha illallah, wallahu Akbar, Allahu Akbar, wa lillahil-hamd", meaning: "Allah is the Greatest, Allah is the Greatest. There is no god but Allah. Allah is the Greatest, Allah is the Greatest, and to Allah belongs all praise.", refs: ["Quran 2:185"] },
@@ -243,9 +243,9 @@ export const guides: Guide[] = [
                     { title: "Go home by another road", text: "This was his practice.", refs: ["Bukhari 986"] },
                 ],
             },
-            { title: "The prayer", points: ["Two rak'ahs in congregation, with no adhan or iqamah.", "Extra takbirs are said in each rak'ah. Follow your imam's number.", "The khutbah comes after the prayer. Stay and listen."], refs: ["Muslim 885", "Bukhari 956", "Bukhari 964", "Abu Dawud 1149"] },
+            { title: "The prayer", points: ["Two rak'ahs in congregation, with no adhan or iqamah.", "Extra takbirs are said in each rak'ah. Follow your imam's number.", "The khutbah comes after the prayer. Staying is recommended, though the Prophet ﷺ allowed people to leave."], refs: ["Muslim 885", "Abu Dawud 1155", "Bukhari 956", "Bukhari 964", "Abu Dawud 1149"] },
         ],
-        mistakes: ["Giving Zakat al-Fitr after the prayer. It then counts as ordinary charity.", "Leaving before the khutbah.", "Fasting on the day of Eid. It is not allowed."],
+        mistakes: ["Delaying Zakat al-Fitr until after the prayer. Its special reward is lost, but you should still pay it.", "Fasting on the day of Eid. It is not allowed."],
         differences: ["Extra takbirs: seven in the first rak'ah and five in the second is the practice of most schools. The Hanafi school says three in each.", "The Eid prayer is wajib in the Hanafi school, a communal obligation in the Hanbali school and a strongly emphasised sunnah in the Maliki and Shafi'i schools."],
         faqs: [
             { q: "What if I miss the Eid prayer?", a: "Many scholars allow praying two rak'ahs on your own or with family. The Hanafi school does not make it up individually." },
@@ -263,7 +263,7 @@ export const guideExtras: Record<string, GuideExtras> = {
             { q: "What if I don't know Arabic yet?", a: "Learn Al-Fatihah first, line by line, and pray with what you know while you learn." },
             { q: "What if I miss a prayer?", a: "Pray it as soon as you remember or wake up, then continue with the current prayer." },
             { q: "Can I pray sitting down?", a: "If you cannot stand, sit. If you cannot sit, pray lying down. In an obligatory prayer, sit only when standing is truly hard." },
-            { q: "What if I lose count?", a: "Build on the lower number and make two prostrations before the salam. See the guide on mistakes in prayer." },
+            { q: "What if I lose count?", a: "Build on the lower number, or on your stronger judgement if you have one, then make two extra prostrations. The guide on mistakes in prayer explains when." },
         ],
         refs: ["Quran 4:103", "Bukhari 528", "Bukhari 631", "Bukhari 1117", "Bukhari 597", "Muslim 482", "Muslim 571"], related: ["wudu", "sujud-as-sahw", "travel-prayer"],
     },
@@ -280,9 +280,9 @@ export const guideExtras: Record<string, GuideExtras> = {
     },
     fasting: {
         mistakes: ["Skipping suhoor. There is blessing in it.", "Delaying iftar after sunset.", "Keeping away from food but not from lying, backbiting and arguing."],
-        differences: ["The Hanafi school allows the intention for a Ramadan fast until before midday. The others require it before dawn.", "Pregnant and nursing women who do not fast make up the days. Some schools also ask for feeding a poor person in certain cases."],
+        differences: ["The Hanafi school allows the intention for a Ramadan fast until before Islamic midday, which is halfway between dawn and sunset. The others require it before dawn.", "Pregnant and nursing women who do not fast make up the days. Some schools also ask for feeding a poor person in certain cases, and a view reported from Ibn Abbas is feeding alone."],
         faqs: [
-            { q: "I ate by mistake. Is my fast broken?", a: "No. Complete your fast. The Prophet ﷺ said it was Allah who fed you (Sahih al-Bukhari 1933)." },
+            { q: "I forgot I was fasting and ate. Is my fast broken?", a: "No, according to most scholars. Complete your fast. The Prophet ﷺ said it was Allah who fed you (Sahih al-Bukhari 1933). The Maliki school asks you to make up a Ramadan day. If you remembered you were fasting but swallowed something by accident, ask a scholar, because schools differ." },
             { q: "Who makes up missed days?", a: "Anyone ill or travelling, and women who missed days because of menstruation or postnatal bleeding. Those with a permanent illness or old age feed a poor person for each day." },
             { q: "I have a medical condition. Should I fast?", a: "Ask your doctor before Ramadan, particularly if you have diabetes, are pregnant or take daily medicine. Allah intends ease for you (2:185)." },
             { q: "Do injections or eye drops break the fast?", a: "Most contemporary scholars say non-nutritional injections do not. Opinions vary on drops, so ask a scholar you trust." },
@@ -294,8 +294,8 @@ export const guideExtras: Record<string, GuideExtras> = {
         differences: ["Gold jewellery in regular use: the Hanafi school counts it. The other three generally do not.", "Nisab for cash: many scholars use the silver value because it helps more people in need. Others use gold.", "Debts: most schools deduct debts that are due. The Shafi'i school generally does not."],
         faqs: [
             { q: "How much is nisab?", a: "The hadith mention 200 silver dirhams and 20 gold dinars, commonly taken as about 612 g of silver or 87 g of gold. Some scholars use 595 g and 85 g." },
-            { q: "When do I pay?", a: "When your wealth has stayed at or above nisab for one lunar year. Pick a date and use it every year." },
-            { q: "Can I give zakat to family?", a: "Yes, to relatives you are not already obliged to support, such as siblings, cousins, aunts and uncles. Not to your parents, children or wife." },
+            { q: "When do I pay?", a: "For cash, gold, silver and trade goods, once a lunar year has passed on wealth that reached nisab. Schools differ if it dips below in between. Zakat on crops is due at harvest (Quran 6:141)." },
+            { q: "Can I give zakat to family?", a: "Yes, to relatives you are not already obliged to support, such as siblings, cousins, aunts and uncles. Generally not to your parents, children or wife, because you already support them. Some scholars make an exception for helping them with a debt." },
             { q: "Is Zakat al-Fitr the same thing?", a: "No. It is a small amount of food given for each person before the Eid al-Fitr prayer." },
         ],
         refs: ["Quran 2:277", "Quran 9:60", "Quran 9:103", "Bukhari 1395", "Bukhari 1405", "Bukhari 1454", "Abu Dawud 1573"], related: ["eid", "fasting"],
@@ -324,7 +324,7 @@ export const guideExtras: Record<string, GuideExtras> = {
         differences: ["The Hanafi and Maliki schools do not require Al-Fatihah in the funeral prayer. The Hanafi school recites the opening supplication after the first takbir.", "Most give one salam to the right. The Hanafi and Shafi'i schools give two."],
         faqs: [
             { q: "Is there ruku or sujood in Janazah prayer?", a: "No. You stand for the whole prayer, with four takbirs." },
-            { q: "What if I join late?", a: "Join the imam, follow him, then complete the takbirs you missed." },
+            { q: "What if I join late?", a: "Join the imam and follow him. After his salam, complete the takbirs you missed. Schools differ on what to recite in them." },
             { q: "What do I say to the family?", a: "The Prophet ﷺ told his grieving daughter that what Allah takes and gives belongs to Him, everything has a fixed term, and to be patient and hope for reward (Sahih al-Bukhari 1284)." },
         ],
         refs: ["Bukhari 1284", "Bukhari 1303", "Bukhari 1315", "Bukhari 1325", "Bukhari 1335", "Muslim 948", "Muslim 963"], related: ["salah", "wudu"],

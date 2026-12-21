@@ -328,16 +328,16 @@ export default function SurahView({ id }: SurahViewProps) {
                 <div className="mb-6 flex items-center justify-between gap-3">
                     <span className="flex h-9 min-w-9 items-center justify-center rounded-full border border-secondary/25 bg-secondary/8 px-2 text-[11px] font-bold text-secondary">{ayah.verse_key}</span>
                     <div className="flex items-center gap-1">
-                        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" aria-label={isActive && isPlaying ? `Pause ayah ${verseIndex + 1}` : `Listen from ayah ${verseIndex + 1}`} onClick={() => isActive && currentSurahId === id ? togglePlay() : playAyah(id, surah.name_simple, verseIndex)}>
+                        <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full" aria-label={isActive && isPlaying ? `Pause ayah ${verseIndex + 1}` : `Listen from ayah ${verseIndex + 1}`} onClick={() => isActive && currentSurahId === id ? togglePlay() : playAyah(id, surah.name_simple, verseIndex)}>
                             {isActive && isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" aria-label={`${isBookmarked ? "Remove" : "Save"} ayah ${verseIndex + 1}`} aria-pressed={isBookmarked} onClick={() => toggleVerseBookmark(ayah.verse_key)}>
+                        <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full" aria-label={`${isBookmarked ? "Remove" : "Save"} ayah ${verseIndex + 1}`} aria-pressed={isBookmarked} onClick={() => toggleVerseBookmark(ayah.verse_key)}>
                             <Bookmark className={cn("h-4 w-4", isBookmarked && "fill-secondary text-secondary")} />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" aria-label={`Copy ayah ${verseIndex + 1}`} onClick={() => void copyVerse(ayah)}>
+                        <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full" aria-label={`Copy ayah ${verseIndex + 1}`} onClick={() => void copyVerse(ayah)}>
                             {copiedVerse === ayah.verse_key ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" aria-label={`Share ayah ${verseIndex + 1}`} onClick={() => void shareVerse(ayah)}><Share2 className="h-4 w-4" /></Button>
+                        <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full" aria-label={`Share ayah ${verseIndex + 1}`} onClick={() => void shareVerse(ayah)}><Share2 className="h-4 w-4" /></Button>
                     </div>
                 </div>
 
@@ -425,7 +425,7 @@ export default function SurahView({ id }: SurahViewProps) {
                     <div className="flex items-center gap-3">
                         <ListMusic className="h-5 w-5 text-secondary" />
                         <div>
-                            <p className="text-xs font-bold">{preferences.readerMode === "focus" ? `Focus · Ayah ${focusIndex + 1} of ${ayahs.length}` : `${Math.min(visibleCount, ayahs.length)} of ${ayahs.length} ayahs loaded`}</p>
+                            <p className="text-xs font-bold">{preferences.readerMode === "focus" ? `Focus · Ayah ${focusIndex + 1} of ${ayahs.length}` : visibleCount >= ayahs.length ? `All ${ayahs.length} ayahs` : `Showing ${visibleCount} of ${ayahs.length} ayahs`}</p>
                             <p className="text-[10px] text-muted-foreground">{selectedPrimary.language}{selectedSecondary ? ` + ${selectedSecondary.language}` : ""}{preferences.showTransliteration ? " + transliteration" : ""}{preferences.showTajweed ? tajweedQuery.isError ? " · Tajweed unavailable" : tajweedQuery.isLoading ? " · loading Tajweed…" : " · colour Tajweed" : ""}</p>
                         </div>
                     </div>

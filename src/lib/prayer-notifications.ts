@@ -25,6 +25,8 @@ const PRAYER_INDEX: Record<PrayerName, number> = {
     Maghrib: 4,
     Isha: 5,
 };
+/** How far ahead alerts are set. Renewed whenever the app opens. */
+export const ALERT_DAYS = 14;
 let syncQueue: Promise<unknown> = Promise.resolve();
 
 function isPrayerName(value: unknown): value is PrayerName {
@@ -188,7 +190,7 @@ function prayerNotificationId(dateKey: string, sound: AdhanSoundId, prayerName: 
     const { year, month, day } = dateParts(dateKey);
     // Capacitor forwards notification IDs to Android's signed 32-bit int API.
     // A YYYYMMDD-based ID overflowed that range; epoch-day IDs stay compact,
-    // deterministic, and unique across the seven-day rolling schedule.
+    // deterministic, and unique across the two-week rolling schedule.
     const epochDay = Math.floor(Date.UTC(year, month - 1, day) / 86_400_000);
     return 1_000_000 + epochDay * 100 + SOUND_OFFSET[sound] * 10 + PRAYER_INDEX[prayerName];
 }
@@ -281,7 +283,7 @@ async function syncPrayerNotificationsInternal(options: {
     const initialMonth = await getPrayerCalendar(location.lat, location.lng, method, school, now.getMonth() + 1, now.getFullYear());
     const timeZone = initialMonth.data[0]?.meta?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
     const firstDateKey = ymdInTimeZone(now, timeZone);
-    const dateKeys = Array.from({ length: 7 }, (_, index) => addDays(firstDateKey, index));
+    const dateKeys = Array.from({ length: ALERT_DAYS }, (_, index) => addDays(firstDateKey, index));
     const { indexed, timeZone: calendarTimeZone } = await getCalendarDays(location, method, school, dateKeys, initialMonth);
     const effectiveTimeZone = calendarTimeZone || timeZone;
 
