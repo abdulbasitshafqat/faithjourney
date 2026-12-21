@@ -53,10 +53,17 @@ export interface VerseAudioFile {
     verseKey: string;
     globalAyahId: number;
     audioUrl: string;
+    /** Relative speaking weight for each visible Arabic word. */
+    wordWeights: number[];
 }
 
 export interface SurahAudioData {
     verseAudios: VerseAudioFile[];
+}
+
+export interface TajweedAyah {
+    numberInSurah: number;
+    text: string;
 }
 
 interface AlQuranEdition {
@@ -73,9 +80,20 @@ const RECITER_EDITIONS: Record<number, string> = {
     7: "ar.alafasy",
     3: "ar.abdurrahmaansudais",
     1: "ar.abdulbasitmurattal",
+    8: "ar.husary",
+    9: "ar.minshawi",
+    10: "ar.minshawimujawwad",
+    11: "ar.saoodshuraym",
+    12: "ar.ahmedajamy",
+    13: "ar.muhammadayyoub",
+    14: "ar.hudhaify",
+    15: "ar.muhammadjibreel",
+    16: "ar.aymanswoaid",
+    17: "ar.mahermuaiqly",
+    18: "ar.shaatree",
 };
 
-const CACHE_NAME = "fj-quran-v1";
+const CACHE_NAME = "fj-quran-v2";
 
 /** Quran text does not change, so a surah that has been opened once is read from the device afterwards. */
 async function fetchJson<T>(url: string, label: string): Promise<T> {
@@ -83,12 +101,18 @@ async function fetchJson<T>(url: string, label: string): Promise<T> {
     const saved = await store?.match(url).catch(() => undefined);
     if (saved) return await saved.json() as T;
 
-    const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
-    if (!response.ok) throw new Error(`${label} returned ${response.status}`);
-    const copy = response.clone();
-    const data = await response.json() as T;
-    await store?.put(url, copy).catch(() => undefined); // only after it parsed, so a broken reply is never kept
-    return data;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error(`${label} returned ${response.status}`);
+        const copy = response.clone();
+        const data = await response.json() as T;
+        await store?.put(url, copy).catch(() => undefined); // only after it parsed, so a broken reply is never kept
+        return data;
+    } finally {
+        clearTimeout(timeout);
+    }
 }
 
 function mapFallbackSurah(chapter: {
@@ -173,10 +197,9 @@ export async function getAyahs(surahId: number, translations = "20,54,234,57"): 
             );
             const verses = data.verses ?? [];
             allVerses.push(...verses);
-            if (verses.length < perPage) break;
+            if (verses.length < perPage) return allVerses;
             page += 1;
         }
-        if (allVerses.length === 0) throw new Error("Quran.com returned no verses");
         return allVerses;
     } catch (error) {
         console.warn("Quran.com verses unavailable; using AlQuran Cloud fallback.", error);
@@ -196,8 +219,24 @@ export async function getSurahRecitation(surahId: number, reciterId = 7): Promis
             verseKey: `${surahId}:${ayah.numberInSurah}`,
             globalAyahId: ayah.number,
             audioUrl: ayah.audio!,
+            // The current public ayah-audio feed does not expose timestamp
+            // segments. Weighting by spoken grapheme count keeps the visual
+            // follow effect stable without inventing or storing Quran text.
+            wordWeights: ayah.text
+                .trim()
+                .split(/\s+/u)
+                .filter(Boolean)
+                .map((word) => Math.max(1, Array.from(word.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/gu, "")).length)),
         }));
     return { verseAudios };
+}
+
+export async function getTajweedAyahs(surahId: number): Promise<TajweedAyah[]> {
+    const response = await fetchJson<{ data: { ayahs: TajweedAyah[] } }>(
+        `${ALQURAN_CLOUD_BASE_URL}/surah/${surahId}/quran-tajweed`,
+        "Tajweed text",
+    );
+    return response.data.ayahs;
 }
 
 export async function getTafseer(ayahKey: string, tafseerId = 169): Promise<{ text: string; resource_name: string }> {

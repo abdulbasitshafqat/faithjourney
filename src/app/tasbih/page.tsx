@@ -1,5 +1,7 @@
 "use client";
 
+import { completeItem } from "@/lib/journey/store";
+
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -15,17 +17,15 @@ import {
     Volume2,
     VolumeX,
     History,
-    Sparkles,
     Trophy,
     Trash2,
     Vibrate
 } from "lucide-react";
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { useMounted } from "@/hooks/use-mounted";
 import { format } from "date-fns";
-import { toast } from "@/hooks/use-toast";
-import { completeItem } from "@/lib/journey/store";
+import { AppPage, PageIntro } from "@/components/layout/AppPage";
 
 // Types
 interface Dhikr {
@@ -55,7 +55,6 @@ const DEFAULT_AZKAR: Dhikr[] = [
 
 export default function TasbihPage() {
     const mounted = useMounted();
-    const audioRef = useRef<AudioContext | null>(null);
 
     // Core State
     const [count, setCount] = useState(0);
@@ -127,9 +126,8 @@ export default function TasbihPage() {
 
     const playSound = useCallback(() => {
         if (!isSoundEnabled) return;
-        // One shared audio context: browsers stop making sound after a few dozen.
-        audioRef.current ??= new AudioContext();
-        const audioContext = audioRef.current;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
         const oscillator = audioContext.createOscillator();
         const gainNode = audioContext.createGain();
 
@@ -161,13 +159,13 @@ export default function TasbihPage() {
         };
         setHistory(prev => [log, ...prev].slice(0, 100)); // Keep last 100
         setCount(0);
-        toast({ title: "Saved to history", description: `${count} ${selectedDhikr.english}` });
+        alert("Session saved to history!");
     };
 
     const handleTargetReached = useCallback(() => {
         if (navigator.vibrate) navigator.vibrate([50, 50, 50]);
         playSound();
-        completeItem("dhikr");
+        // Optional: Auto-log or just notify
     }, [playSound]);
 
     const increment = () => {
@@ -182,10 +180,13 @@ export default function TasbihPage() {
             return next;
         });
         setTotalToday((prev) => prev + 1);
+        completeItem("dhikr");
     };
 
     const handleReset = () => {
-        logSession();
+        if (confirm("Reset counter? This will verify end of session.")) {
+            logSession();
+        }
     };
 
     const handleAddCustom = () => {
@@ -219,13 +220,8 @@ export default function TasbihPage() {
         <div className="min-h-screen flex flex-col bg-background font-sans">
             <Header />
 
-            <main className="flex-grow container mx-auto px-4 py-24">
-                <div className="text-center mb-12">
-                    <h1 className="text-4xl md:text-5xl font-serif font-bold text-primary mb-4 flex items-center justify-center gap-2">
-                        <Sparkles className="h-8 w-8 text-secondary animate-pulse" />
-                        Digital Tasbih
-                    </h1>
-                </div>
+            <AppPage width="content">
+                <PageIntro eyebrow="Remember with ease" title="Digital Tasbih" description="A focused, tactile counter for daily dhikr, custom phrases and a private record of your sessions." />
 
                 <div className="max-w-5xl mx-auto">
                     <Tabs defaultValue="counter" className="w-full">
@@ -449,7 +445,7 @@ export default function TasbihPage() {
                         </TabsContent>
                     </Tabs>
                 </div>
-            </main>
+            </AppPage>
 
             <Footer />
         </div>

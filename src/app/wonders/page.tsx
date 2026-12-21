@@ -18,7 +18,13 @@ export default function WondersPage() {
     return (
         <div className="min-h-screen w-full bg-gradient-to-b from-[#022c22] via-[#0f172a] to-[#022c22] px-4 py-8 md:px-8">
             {/* Background Decor */}
-            <div className="fixed inset-0 z-0 opacity-20 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] mix-blend-overlay"></div>
+            <div
+                aria-hidden="true"
+                className="fixed inset-0 z-0 opacity-20 pointer-events-none mix-blend-overlay"
+                style={{
+                    backgroundImage: "radial-gradient(ellipse at 20% 20%, rgba(212, 175, 55, 0.24), transparent 55%), radial-gradient(ellipse at 80% 45%, rgba(16, 185, 129, 0.18), transparent 60%)",
+                }}
+            />
 
             <div className="relative z-10 mx-auto max-w-7xl">
                 {/* Header */}

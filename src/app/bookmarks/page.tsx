@@ -7,6 +7,8 @@ import { supabase } from '@/lib/supabase';
 import { Bookmark as BookmarkIcon, Trash2, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Header } from '@/components/layout/Header';
+import { AppPage, PageIntro } from '@/components/layout/AppPage';
 
 export default function BookmarksPage() {
     const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
@@ -50,7 +52,7 @@ export default function BookmarksPage() {
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600"></div>
+                <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-secondary"></div>
             </div>
         );
     }
@@ -58,12 +60,12 @@ export default function BookmarksPage() {
     if (!user) {
         return (
             <div className="min-h-screen flex flex-col items-center justify-center px-4">
-                <BookmarkIcon size={64} className="text-slate-300 mb-6" />
-                <h1 className="text-2xl font-bold text-slate-900 mb-2">Please Sign In</h1>
-                <p className="text-slate-600 mb-8 text-center max-w-md">
+                <BookmarkIcon size={64} className="mb-6 text-secondary/40" />
+                <h1 className="mb-2 font-serif text-2xl font-semibold text-foreground">Please sign in</h1>
+                <p className="mb-8 max-w-md text-center text-muted-foreground">
                     You need to be signed in to view and manage your bookmarked items.
                 </p>
-                <Link href="/auth" className="px-8 py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-colors">
+                <Link href="/auth" className="rounded-full bg-primary px-8 py-3 font-bold text-primary-foreground transition-colors hover:bg-primary/90">
                     Log In / Sign Up
                 </Link>
             </div>
@@ -74,25 +76,17 @@ export default function BookmarksPage() {
     const duaBookmarks = bookmarks.filter(b => b.type === 'dua');
 
     return (
-        <main className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-5xl mx-auto">
-                <div className="flex items-center justify-between mb-10">
-                    <div>
-                        <h1 className="text-3xl md:text-4xl font-bold text-slate-900 font-serif mb-2">
-                            My <span className="text-emerald-600">Bookmarks</span>
-                        </h1>
-                        <p className="text-slate-600">
-                            Your personal collection of saved knowledge and prayers.
-                        </p>
-                    </div>
-                </div>
+        <div className="min-h-screen bg-background font-sans">
+            <Header />
+            <AppPage width="content">
+                <PageIntro eyebrow="Saved for later" title="My Bookmarks" description="Your private collection of hadith and supplications, ready whenever you want to return." />
 
                 <Tabs defaultValue="hadith" className="w-full">
-                    <TabsList className="bg-white p-1 rounded-xl border border-slate-200 mb-8">
-                        <TabsTrigger value="hadith" className="px-8 py-2 data-[state=active]:bg-emerald-50 data-[state=active]:text-emerald-700">
+                    <TabsList className="mb-8 rounded-xl border border-border bg-card p-1">
+                        <TabsTrigger value="hadith" className="px-8 py-2 data-[state=active]:bg-secondary/10 data-[state=active]:text-secondary">
                             Hadiths ({hadithBookmarks.length})
                         </TabsTrigger>
-                        <TabsTrigger value="dua" className="px-8 py-2 data-[state=active]:bg-emerald-50 data-[state=active]:text-emerald-700">
+                        <TabsTrigger value="dua" className="px-8 py-2 data-[state=active]:bg-secondary/10 data-[state=active]:text-secondary">
                             Duas ({duaBookmarks.length})
                         </TabsTrigger>
                     </TabsList>
@@ -101,36 +95,36 @@ export default function BookmarksPage() {
                         {hadithBookmarks.length > 0 ? (
                             <div className="space-y-6">
                                 {hadithBookmarks.map((bookmark) => (
-                                    <div key={bookmark.id} className="bg-white rounded-2xl p-6 shadow-sm border border-emerald-50/50 hover:shadow-md transition-shadow">
+                                    <div key={bookmark.id} className="fj-surface rounded-2xl p-6 transition-shadow hover:shadow-lg">
                                         <div className="flex justify-between items-start mb-4">
                                             <div>
-                                                <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded mb-2 inline-block">
+                                                <span className="mb-2 inline-block rounded bg-secondary/10 px-2 py-1 text-xs font-bold text-secondary">
                                                     {(bookmark.metadata as any).bookName}
                                                 </span>
-                                                <h3 className="text-lg font-bold text-slate-800">
+                                                <h3 className="text-lg font-bold text-foreground">
                                                     {(bookmark.metadata as any).chapterName}
                                                 </h3>
                                             </div>
                                             <button
                                                 onClick={() => handleRemove(bookmark.item_id, 'hadith')}
-                                                className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
+                                                className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                                                 title="Remove Bookmark"
                                             >
                                                 <Trash2 size={18} />
                                             </button>
                                         </div>
 
-                                        <p className="text-slate-600 line-clamp-3 mb-6 italic">
+                                        <p className="mb-6 line-clamp-3 italic text-muted-foreground">
                                             "{(bookmark.metadata as any).englishText}"
                                         </p>
 
-                                        <div className="flex items-center justify-between pt-4 border-t border-slate-50">
-                                            <span className="text-sm text-slate-400">
+                                        <div className="flex items-center justify-between border-t border-border pt-4">
+                                            <span className="text-sm text-muted-foreground">
                                                 Hadith #{(bookmark.metadata as any).hadithnumber}
                                             </span>
                                             <Link
                                                 href={`/hadith/${(bookmark.metadata as any).bookName.toLowerCase().replace('sahih ', '').replace('sunan ', '')}/${(bookmark.metadata as any).hadithnumber}`}
-                                                className="inline-flex items-center text-emerald-600 hover:text-emerald-700 font-medium text-sm"
+                                                className="inline-flex items-center text-sm font-medium text-secondary hover:text-secondary/80"
                                             >
                                                 View Original <ArrowRight size={16} className="ml-1" />
                                             </Link>
@@ -147,16 +141,16 @@ export default function BookmarksPage() {
                         {duaBookmarks.length > 0 ? (
                             <div className="space-y-6">
                                 {duaBookmarks.map((bookmark) => (
-                                    <div key={bookmark.id} className="bg-white rounded-2xl p-6 shadow-sm border border-emerald-50/50 hover:shadow-md transition-shadow">
+                                    <div key={bookmark.id} className="fj-surface rounded-2xl p-6 transition-shadow hover:shadow-lg">
                                         <div className="flex justify-between items-start mb-4">
                                             <div>
-                                                <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded mb-2 inline-block">
+                                                <span className="mb-2 inline-block rounded bg-secondary/10 px-2 py-1 text-xs font-bold text-secondary">
                                                     {(bookmark.metadata as any).title}
                                                 </span>
                                             </div>
                                             <button
                                                 onClick={() => handleRemove(bookmark.item_id, 'dua')}
-                                                className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
+                                                className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                                                 title="Remove Bookmark"
                                             >
                                                 <Trash2 size={18} />
@@ -165,24 +159,24 @@ export default function BookmarksPage() {
 
                                         <div className="space-y-4">
                                             <div className="text-right">
-                                                <p className="font-arabic text-xl md:text-2xl leading-loose text-slate-800">
+                                                <p className="font-arabic text-xl leading-loose text-foreground md:text-2xl">
                                                     {(bookmark.metadata as any).arabicText}
                                                 </p>
                                             </div>
 
                                             <div className="space-y-2">
-                                                <p className="text-slate-600">
+                                                <p className="text-muted-foreground">
                                                     {(bookmark.metadata as any).englishText}
                                                 </p>
                                                 {(bookmark.metadata as any).urduText && (
-                                                    <p className="text-slate-600 text-right font-arabic" dir="rtl">
+                                                    <p className="text-right font-arabic text-muted-foreground" dir="rtl">
                                                         {(bookmark.metadata as any).urduText}
                                                     </p>
                                                 )}
                                             </div>
 
-                                            <div className="pt-2 border-t border-slate-50 flex justify-between items-center">
-                                                <span className="text-xs text-slate-400">
+                                            <div className="flex items-center justify-between border-t border-border pt-2">
+                                                <span className="text-xs text-muted-foreground">
                                                     Reference: {(bookmark.metadata as any).reference}
                                                 </span>
                                                 {/* 
@@ -194,7 +188,7 @@ export default function BookmarksPage() {
                                                 */}
                                                 <Link
                                                     href="/duas"
-                                                    className="inline-flex items-center text-emerald-600 hover:text-emerald-700 font-medium text-sm"
+                                                    className="inline-flex items-center text-sm font-medium text-secondary hover:text-secondary/80"
                                                 >
                                                     View All <ArrowRight size={16} className="ml-1" />
                                                 </Link>
@@ -208,22 +202,22 @@ export default function BookmarksPage() {
                         )}
                     </TabsContent>
                 </Tabs>
-            </div>
-        </main>
+            </AppPage>
+        </div>
     );
 }
 
 function EmptyState({ type, href }: { type: string, href: string }) {
     return (
-        <div className="bg-white rounded-3xl p-16 text-center border-2 border-dashed border-slate-100">
-            <div className="bg-slate-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
-                <BookmarkIcon size={32} className="text-slate-300" />
+        <div className="rounded-3xl border-2 border-dashed border-border bg-card/60 p-16 text-center">
+            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-muted">
+                <BookmarkIcon size={32} className="text-secondary/50" />
             </div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">No {type} Saved</h2>
-            <p className="text-slate-500 mb-8 max-w-sm mx-auto">
+            <h2 className="mb-2 font-serif text-2xl font-semibold text-foreground">No {type} saved</h2>
+            <p className="mx-auto mb-8 max-w-sm text-muted-foreground">
                 Explore our collection and bookmark your favorite {type.toLowerCase()} to see them here.
             </p>
-            <Link href={href} className="inline-flex items-center px-6 py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-colors">
+            <Link href={href} className="inline-flex items-center rounded-full bg-primary px-6 py-3 font-bold text-primary-foreground transition-colors hover:bg-primary/90">
                 Explore {type} <ArrowRight size={18} className="ml-2" />
             </Link>
         </div>

@@ -1,23 +1,44 @@
-// Builds the web app for the APK, copies it into the Android project, then makes the Play Store bundle.
-// Works on Windows, macOS and Linux. Pass --no-bundle to stop after the copy.
+import { existsSync, readdirSync, rmSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import path from "node:path";
 
-const windows = process.platform === "win32";
-const env = { ...process.env, CAPACITOR_BUILD: "true" };
-const run = (command, args, cwd = process.cwd()) => {
-    const { status } = spawnSync(command, args, { cwd, env, stdio: "inherit", shell: windows });
-    if (status !== 0) process.exit(status ?? 1);
-};
+const projectRoot = resolve(import.meta.dirname, "..");
+const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
+const npxCommand = process.platform === "win32" ? "npx.cmd" : "npx";
 
-if (!process.env.NEXT_PUBLIC_SUPABASE_URL && !existsSync(".env.local") && !existsSync(".env")) {
-    console.error("Missing Supabase keys. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local, or sign-in will not work in the app.");
-    process.exit(1);
+function removeGeneratedWorkbox(directory) {
+    const absoluteDirectory = resolve(projectRoot, directory);
+    if (!existsSync(absoluteDirectory)) return;
+    for (const entry of readdirSync(absoluteDirectory)) {
+        if (/^workbox-[a-f0-9]+\.js$/i.test(entry)) {
+            rmSync(join(absoluteDirectory, entry));
+        }
+    }
 }
-run("npm", ["run", "build"]);
-run("npx", ["cap", "sync", "android"]);
-if (!process.argv.includes("--no-bundle")) {
-    run(windows ? "gradlew.bat" : "./gradlew", ["bundleRelease"], path.resolve("android"));
-    console.log("\nBundle: android/app/build/outputs/bundle/release/app-release.aab");
+
+function removeNativeServiceWorker(directory) {
+    const serviceWorker = resolve(projectRoot, directory, "sw.js");
+    if (existsSync(serviceWorker)) rmSync(serviceWorker);
 }
+
+function run(command, args, env = process.env) {
+    const result = spawnSync(command, args, {
+        cwd: projectRoot,
+        env,
+        shell: process.platform === "win32",
+        stdio: "inherit",
+    });
+    if (result.error) throw result.error;
+    if (result.status !== 0) process.exit(result.status ?? 1);
+}
+
+// A web build writes a Workbox runtime into public. It must never be copied
+// into Capacitor, where a service worker can retain stale JavaScript after an
+// app-store update and cause a blank screen or startup crash.
+removeGeneratedWorkbox("public");
+run(npmCommand, ["run", "build"], { ...process.env, CAPACITOR_BUILD: "true" });
+removeGeneratedWorkbox("out");
+// The native WebView does not use a web service worker. Never package a stale
+// PWA worker from public/, where it could serve outdated chunks after updates.
+removeNativeServiceWorker(".next-capacitor");
+run(npxCommand, ["cap", "sync", "android"], { ...process.env, CAPACITOR_BUILD: "true" });

@@ -1,22 +1,26 @@
 'use client';
-import { supabase } from '@/lib/supabase';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { toast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
+import { getAuthCallbackUrl } from '@/lib/auth-redirect';
+import { useAppLanguage } from '@/components/providers/LanguageProvider';
 
 export default function LoginButton({ className }: { className?: string }) {
     const [isLoading, setIsLoading] = useState(false);
+    const { t } = useAppLanguage();
 
     const handleLogin = async () => {
         try {
             setIsLoading(true);
+            if (!isSupabaseConfigured) {
+                throw new Error('Account services are unavailable in this build.');
+            }
             const isNative = Capacitor.isNativePlatform();
-            const redirectTo = isNative
-                ? 'com.faithjourney.pro://auth/callback'
-                : `${location.origin}/auth/callback`;
+            const redirectTo = getAuthCallbackUrl();
 
             const { data, error } = await supabase.auth.signInWithOAuth({
                 provider: 'google',
@@ -29,11 +33,12 @@ export default function LoginButton({ className }: { className?: string }) {
 
             if (isNative && data.url) {
                 await Browser.open({ url: data.url });
+                setIsLoading(false);
             }
-        } catch (error: any) {
+        } catch (error: unknown) {
             toast({
                 title: "Login Failed",
-                description: error.message,
+                description: error instanceof Error ? error.message : "Google sign in could not be started.",
                 variant: "destructive",
             });
             setIsLoading(false);
@@ -45,7 +50,7 @@ export default function LoginButton({ className }: { className?: string }) {
             onClick={handleLogin}
             className={className}
             variant="outline"
-            disabled={isLoading}
+            disabled={isLoading || !isSupabaseConfigured}
         >
             {isLoading ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -69,7 +74,7 @@ export default function LoginButton({ className }: { className?: string }) {
                     />
                 </svg>
             )}
-            Sign in with Google
+            {t("auth.google")}
         </Button>
     );
 }

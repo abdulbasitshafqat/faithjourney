@@ -19,8 +19,8 @@ import {
 import { CALCULATION_METHODS } from "@/lib/api/prayer-times";
 import { useMounted } from "@/hooks/use-mounted";
 import Link from "next/link";
-import { refreshAlerts } from "@/lib/prayer-alerts";
-import { APP_VERSION, feedbackMailto } from "@/lib/beta";
+import { AppPage, PageIntro } from "@/components/layout/AppPage";
+import { useAppLanguage } from "@/components/providers/LanguageProvider";
 
 function readSavedSetting(key: string, fallback: string) {
     if (typeof window === "undefined") return fallback;
@@ -29,18 +29,17 @@ function readSavedSetting(key: string, fallback: string) {
 
 export default function SettingsPage() {
     const { setTheme, resolvedTheme } = useTheme();
+    const { language, setLanguage, t } = useAppLanguage();
     const mounted = useMounted();
 
     // Settings state
-    const [translation, setTranslation] = useState(() => readSavedSetting("fj_translation", "both"));
     const [timeFormat, setTimeFormat] = useState(() => readSavedSetting("fj_timeFormat", "12h"));
-    const [method, setMethod] = useState(() => readSavedSetting("fj_method", "0"));
+    const [method, setMethod] = useState(() => readSavedSetting("fj_method", "1"));
     const [school, setSchool] = useState(() => readSavedSetting("fj_school", "1"));
 
     // Save helpers
     const saveSetting = (key: string, value: string | boolean) => {
         localStorage.setItem(`fj_${key}`, value.toString());
-        if (key === "method" || key === "school") void refreshAlerts().catch(() => undefined);
     };
 
     if (!mounted) return null;
@@ -49,15 +48,8 @@ export default function SettingsPage() {
         <div className="min-h-screen flex flex-col bg-background font-sans">
             <Header />
 
-            <main className="flex-grow container mx-auto px-4 py-24">
-                <div className="text-center mb-12">
-                    <h1 className="text-4xl md:text-5xl font-serif font-bold text-primary mb-4">
-                        Settings
-                    </h1>
-                    <p className="text-muted-foreground max-w-2xl mx-auto">
-                        Customize your Faith Journey experience.
-                    </p>
-                </div>
+            <AppPage width="reading">
+                <PageIntro eyebrow={t("settings.eyebrow")} title={t("settings.title")} description={t("settings.description")} />
 
                 <div className="max-w-2xl mx-auto space-y-6 pb-12">
                     {/* Appearance */}
@@ -65,16 +57,16 @@ export default function SettingsPage() {
                         <CardHeader className="bg-primary/5 border-b border-primary/5">
                             <CardTitle className="font-serif text-xl flex items-center gap-2">
                                 <Moon className="h-5 w-5 text-primary" />
-                                Appearance
+                                {t("settings.appearance")}
                             </CardTitle>
-                            <CardDescription>Manage how the app looks and feels.</CardDescription>
+                            <CardDescription>{t("settings.appearanceDescription")}</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6 pt-6">
                             <div className="flex items-center justify-between gap-4">
                                 <div className="space-y-0.5">
-                                    <Label htmlFor="dark-mode" className="text-base">Dark Mode</Label>
+                                    <Label htmlFor="dark-mode" className="text-base">{t("settings.darkMode")}</Label>
                                     <p className="text-sm text-muted-foreground">
-                                        Switch between light and dark themes.
+                                        {t("settings.darkModeDescription")}
                                     </p>
                                 </div>
                                 <Switch
@@ -92,59 +84,67 @@ export default function SettingsPage() {
                         <CardHeader className="bg-primary/5 border-b border-primary/5">
                             <CardTitle className="font-serif text-xl flex items-center gap-2">
                                 <Bell className="h-5 w-5 text-primary" />
-                                Notifications
+                                {t("settings.notifications")}
                             </CardTitle>
-                            <CardDescription>Manage your prayer alerts and spiritual reminders.</CardDescription>
+                            <CardDescription>{t("settings.notificationsDescription")}</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4 pt-6">
                             <div className="flex flex-col gap-3 rounded-2xl border border-primary/10 bg-background/60 p-4 sm:flex-row sm:items-center sm:justify-between">
                                 <div className="space-y-1">
-                                    <p className="font-semibold">Prayer alerts</p>
+                                    <p className="font-semibold">{t("settings.prayerAlerts")}</p>
                                     <p className="text-sm text-muted-foreground">
-                                        Off by default. Choose exactly which prayers should notify you.
+                                        {t("settings.prayerAlertsDescription")}
                                     </p>
                                 </div>
                                 <Button asChild variant="outline" className="h-11 shrink-0 justify-between sm:justify-center">
                                     <Link href="/prayer-times">
-                                        Choose prayers <ArrowRight className="ml-2 h-4 w-4" />
+                                        {t("settings.choosePrayers")} <ArrowRight className="ml-2 h-4 w-4" />
                                     </Link>
                                 </Button>
                             </div>
                             <div className="flex flex-col gap-3 rounded-2xl border border-primary/10 bg-background/60 p-4 sm:flex-row sm:items-center sm:justify-between">
                                 <div className="space-y-1">
-                                    <p className="font-semibold">Daily verse and dua</p>
+                                    <p className="font-semibold">{t("settings.dailyVerseDua")}</p>
                                     <p className="text-sm text-muted-foreground">
-                                        Optional spiritual reminders that you can enable individually.
+                                        {t("settings.dailyVerseDuaDescription")}
                                     </p>
                                 </div>
                                 <Button asChild variant="outline" className="h-11 shrink-0 justify-between sm:justify-center">
                                     <Link href="/settings/notifications">
-                                        Manage reminders <ArrowRight className="ml-2 h-4 w-4" />
+                                        {t("settings.manageReminders")} <ArrowRight className="ml-2 h-4 w-4" />
                                     </Link>
                                 </Button>
                             </div>
                         </CardContent>
                     </Card>
 
-                    {/* Quran & prayer times */}
+                    {/* Language & Region */}
                     <Card className="bg-card/50 backdrop-blur-sm border-primary/10 overflow-hidden">
                         <CardHeader className="bg-primary/5 border-b border-primary/5">
                             <CardTitle className="font-serif text-xl flex items-center gap-2">
                                 <Globe className="h-5 w-5 text-primary" />
-                                Quran & prayer times
+                                {t("settings.languageRegion")}
                             </CardTitle>
-                            <CardDescription>Translation, clock and calculation.</CardDescription>
+                            <CardDescription>{t("settings.languageRegionDescription")}</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6 pt-6">
-                            {/* Quran translation */}
+                            {/* Language */}
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <div className="space-y-0.5">
-                                    <Label htmlFor="translation" className="text-base">Quran translation</Label>
-                                    <p className="text-sm text-muted-foreground">What you see under each ayah.</p>
+                                    <Label htmlFor="primary-language" className="text-base">{t("settings.primaryLanguage")}</Label>
+                                    <p className="text-sm text-muted-foreground">
+                                        {t("settings.primaryLanguageDescription")}
+                                    </p>
                                 </div>
-                                <Select value={translation} onValueChange={(v) => { setTranslation(v); saveSetting("translation", v); }}>
-                                    <SelectTrigger id="translation" className="min-h-11 w-full sm:w-[180px]"><SelectValue /></SelectTrigger>
-                                    <SelectContent><SelectItem value="both">English and Urdu</SelectItem><SelectItem value="en">English</SelectItem><SelectItem value="ur">Urdu (اردو)</SelectItem><SelectItem value="none">Arabic only</SelectItem></SelectContent>
+                                <Select value={language} onValueChange={(v: "en" | "ur" | "ar") => setLanguage(v)}>
+                                    <SelectTrigger id="primary-language" aria-label="Primary language" className="min-h-11 w-full sm:w-[180px]">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="en">English</SelectItem>
+                                        <SelectItem value="ur">Urdu (اردو)</SelectItem>
+                                        <SelectItem value="ar">Arabic (العربية)</SelectItem>
+                                    </SelectContent>
                                 </Select>
                             </div>
 
@@ -153,10 +153,10 @@ export default function SettingsPage() {
                                 <div className="space-y-0.5">
                                     <Label htmlFor="time-format" className="text-base flex items-center gap-2">
                                         <Clock className="h-4 w-4 text-primary/60" />
-                                        Time Format
+                                        {t("settings.timeFormat")}
                                     </Label>
                                     <p className="text-sm text-muted-foreground">
-                                        Display prayer times in 12h or 24h format.
+                                        {t("settings.timeFormatDescription")}
                                     </p>
                                 </div>
                                 <Select value={timeFormat} onValueChange={(v) => {
@@ -178,10 +178,10 @@ export default function SettingsPage() {
                                 <div className="space-y-0.5">
                                     <Label htmlFor="calculation-method" className="text-base flex items-center gap-2">
                                         <Calculator className="h-4 w-4 text-primary/60" />
-                                        Calculation Method
+                                        {t("settings.calculationMethod")}
                                     </Label>
                                     <p className="text-sm text-muted-foreground">
-                                        Standards for calculating prayer timings.
+                                        {t("settings.calculationMethodDescription")}
                                     </p>
                                 </div>
                                 <Select value={method} onValueChange={(v) => {
@@ -206,10 +206,10 @@ export default function SettingsPage() {
                                 <div className="space-y-0.5">
                                     <Label htmlFor="asr-school" className="text-base flex items-center gap-2">
                                         <ShieldCheck className="h-4 w-4 text-primary/60" />
-                                        Madhab (Asr Calculation)
+                                        {t("settings.madhab")}
                                     </Label>
                                     <p className="text-sm text-muted-foreground">
-                                        Determines the start time of Asr prayer.
+                                        {t("settings.madhabDescription")}
                                     </p>
                                 </div>
                                 <Select value={school} onValueChange={(v) => {
@@ -221,7 +221,7 @@ export default function SettingsPage() {
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="1">Hanafi</SelectItem>
-                                        <SelectItem value="0">Shafi&apos;i, Maliki, Hanbali</SelectItem>
+                                        <SelectItem value="0">Shafi / Maliki</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -232,24 +232,27 @@ export default function SettingsPage() {
                         <CardHeader className="bg-primary/5 border-b border-primary/5">
                             <CardTitle className="font-serif text-xl flex items-center gap-2">
                                 <UserRound className="h-5 w-5 text-primary" />
-                                Account & Privacy
+                                {t("settings.accountPrivacy")}
                             </CardTitle>
-                            <CardDescription>Review privacy information or manage your account data.</CardDescription>
+                            <CardDescription>{t("settings.accountPrivacyDescription")}</CardDescription>
                         </CardHeader>
-                        <CardContent className="pt-6 flex flex-wrap gap-3">
+                        <CardContent className="pt-6">
+                            <Button asChild className="min-h-12 w-full justify-between rounded-xl px-4">
+                                <Link href="/login">{t("settings.accountAction")} <ArrowRight className="h-4 w-4" /></Link>
+                            </Button>
+                            <p className="mt-2 text-xs leading-5 text-muted-foreground">{t("settings.accountNote")}</p>
+                            <div className="mt-5 flex flex-wrap gap-3 border-t border-border pt-5">
                             <Button asChild variant="outline">
-                                <Link href="/privacy">Privacy Policy</Link>
+                                <Link href="/privacy">{t("settings.privacyPolicy")}</Link>
                             </Button>
                             <Button asChild variant="destructive">
-                                <Link href="/account-deletion">Delete Account</Link>
+                                <Link href="/account-deletion">{t("settings.deleteAccount")}</Link>
                             </Button>
-                            <Button asChild variant="outline">
-                                <a href={feedbackMailto(`Feedback on Faith Journey ${APP_VERSION}`, "What I was doing:\nWhat happened:\nWhat I expected:\nPhone model:\n")}>Send feedback</a>
-                            </Button>
+                            </div>
                         </CardContent>
                     </Card>
                 </div>
-            </main>
+            </AppPage>
 
             <Footer />
         </div>

@@ -10,8 +10,10 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { AppSplash } from "@/components/layout/AppSplash";
 import { OfflineSupport } from "@/components/providers/OfflineSupport";
 import { AudioPlayerProvider } from "@/components/providers/AudioPlayerContext";
+import { LanguageProvider } from "@/components/providers/LanguageProvider";
 import { FloatingAudioPlayer } from "@/components/quran/FloatingAudioPlayer";
 import "./globals.css";
+
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -38,7 +40,7 @@ const gulzar = Gulzar({
   weight: ["400"],
   variable: "--font-gulzar",
   display: "swap",
-  preload: false, // Urdu text sits below the fold; load it when it is needed
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -131,21 +133,23 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <AppSplash />
-          <OfflineSupport />
-          <AppFlowProvider>
-            <ReactQueryProvider>
-              <FontSizeProvider>
-                <AudioPlayerProvider>
-                  {children}
-                  <BottomNav />
-                  <FloatingAudioPlayer />
-                  <ScrollToTop />
-                  <Toaster />
-                </AudioPlayerProvider>
-              </FontSizeProvider>
-            </ReactQueryProvider>
-          </AppFlowProvider>
+          <LanguageProvider>
+            <AppSplash />
+            <OfflineSupport />
+            <AppFlowProvider>
+              <ReactQueryProvider>
+                <FontSizeProvider>
+                  <AudioPlayerProvider>
+                    {children}
+                    <BottomNav />
+                    <FloatingAudioPlayer />
+                    <ScrollToTop />
+                    <Toaster />
+                  </AudioPlayerProvider>
+                </FontSizeProvider>
+              </ReactQueryProvider>
+            </AppFlowProvider>
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

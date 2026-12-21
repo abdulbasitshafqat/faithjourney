@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { addDays, dayKey } from "@/lib/dates";
+import { readQuranReadingProgress, saveQuranReadingProgress } from "@/lib/quran-progress";
 
 /** Local-first progress. Works without an account and never leaves the device unless exported. */
 export type DailyItem = "verse" | "lesson" | "dua" | "dhikr" | "reflect" | "quran" | "prayer";
@@ -53,12 +54,31 @@ export function normalizeState(input: unknown): JourneyState | null {
     };
 }
 
+const PRACTICE_ITEMS: Record<string, DailyItem> = { prayers: "prayer", quran: "quran", morning: "dua", evening: "dua", kindness: "reflect" };
+
+/** Version 1.0 kept a daily checklist and completed guides under other keys. Bring them along. */
+export function fromEarlierVersion(practice: unknown, guides: unknown): JourneyState {
+    const days: JourneyState["days"] = {};
+    for (const [day, ids] of Object.entries(isObject(practice) ? practice : {})) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Array.isArray(ids)) continue;
+        const items = [...new Set(ids.map((id) => PRACTICE_ITEMS[String(id)]).filter(Boolean))];
+        if (items.length) days[day] = items;
+    }
+    const read = (Array.isArray(guides) ? guides : []).filter((href): href is string => typeof href === "string" && href.startsWith("/guides/"));
+    return { ...EMPTY, days, guides: Object.fromEntries(read.map((href) => [href.slice("/guides/".length), "earlier"])) };
+}
+
+function readEarlierVersion(): JourneyState {
+    const get = (key: string) => { try { return JSON.parse(localStorage.getItem(key) ?? "null"); } catch { return null; } };
+    return fromEarlierVersion(get("fj_daily_practice_v1"), get("fj_completed_guides_v1"));
+}
+
 function read(): JourneyState {
     if (cache) return cache;
     if (typeof window === "undefined") return EMPTY;
     try {
         const raw = localStorage.getItem(KEY);
-        cache = (raw ? normalizeState(JSON.parse(raw)) : null) ?? EMPTY;
+        cache = (raw ? normalizeState(JSON.parse(raw)) : null) ?? readEarlierVersion();
     } catch {
         cache = EMPTY;
     }
@@ -147,20 +167,6 @@ export function deleteJournalEntry(id: string) {
     write({ ...state, journal: state.journal.filter((e) => e.id !== id) });
 }
 
-export function setLastRead(surah: number, ayah: number) {
-    const before = read();
-    const state = withItem(before, "quran");
-    if (state === before && state.lastRead?.surah === surah && state.lastRead.ayah === ayah) return;
-    write({ ...state, lastRead: { surah, ayah, at: new Date().toISOString() } });
-}
-
-/** Uses the account's reading position only when it is newer. Does not count as activity today. */
-export function adoptAccountReading(remote: LastRead) {
-    const state = read();
-    if (!(remote.surah >= 1 && remote.surah <= 114) || (state.lastRead && state.lastRead.at >= remote.at)) return;
-    write({ ...state, lastRead: remote });
-}
-
 /** Excused days neither add to nor break the streak. Today only counts once something is done. */
 export function getStreak(state: JourneyState, today = new Date()): { current: number; best: number; doneToday: boolean } {
     const active = new Set(Object.keys(state.days).filter((day) => state.days[day].length > 0));
@@ -193,7 +199,9 @@ export function getStreak(state: JourneyState, today = new Date()): { current: n
 }
 
 export function exportJourney(): string {
-    return JSON.stringify(read(), null, 2);
+    const reading = readQuranReadingProgress();
+    const lastRead = reading ? { surah: reading.surahId, ayah: reading.ayahId, at: reading.updatedAt } : null;
+    return JSON.stringify({ ...read(), lastRead }, null, 2);
 }
 
 /** Merges a backup into what is on the device. Nothing already saved here is lost. */
@@ -226,6 +234,10 @@ export function importJourney(json: string): boolean {
         const incoming = normalizeState(JSON.parse(json));
         if (!incoming) return false;
         write(mergeStates(read(), incoming));
+        const reading = readQuranReadingProgress();
+        if (incoming.lastRead && (!reading || incoming.lastRead.at > reading.updatedAt)) {
+            saveQuranReadingProgress({ surahId: incoming.lastRead.surah, ayahId: incoming.lastRead.ayah, updatedAt: incoming.lastRead.at });
+        }
         return true;
     } catch {
         return false;

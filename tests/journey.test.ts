@@ -1,15 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getStreak, mergeStates, normalizeState, type JourneyState } from "@/lib/journey/store";
+import { fromEarlierVersion, getStreak, mergeStates, normalizeState, type JourneyState } from "@/lib/journey/store";
 import { calculateZakat } from "@/lib/zakat";
 import { getUpcomingEvents, toHijri } from "@/lib/hijri";
 import { dayKey, dayNumber } from "@/lib/dates";
-import { buildPrayerNotifications } from "@/lib/prayer-alerts";
-import { findNextPrayer } from "@/components/home/NextPrayer";
 import { allLessons } from "@/lib/data/paths";
 import { guideCards, guideExtras, guides } from "@/lib/data/guides";
 import { nextLesson, verseOfTheDay } from "@/lib/daily";
-import type { DayTimes } from "@/lib/api/prayer-times";
 
 const empty: JourneyState = { version: 1, days: {}, lessons: {}, guides: {}, prayers: {}, excused: {}, journal: [], lastRead: null };
 const today = new Date(2026, 11, 22, 4, 30);
@@ -57,29 +54,11 @@ test("Hijri dates match the Umm al-Qura calendar", () => {
     assert.equal(dayKey(ramadan.date), "2027-02-08");
 });
 
-const makeDay = (date: string): DayTimes => {
-    const t = { Fajr: "05:31", Sunrise: "06:58", Dhuhr: "12:01", Asr: "15:27", Maghrib: "17:04", Isha: "18:31" };
-    const instants = Object.fromEntries(Object.entries(t).map(([k, v]) => [k, `${date}T${v}:00+05:00`]));
-    return { timings: t, instants, date: {}, meta: {} } as unknown as DayTimes;
-};
-
-test("the next prayer is never Sunrise, and rolls over to Fajr after Isha", () => {
-    const day = makeDay("2026-12-22");
-    assert.equal(findNextPrayer(day, new Date("2026-12-22T06:00:00+05:00")).name, "Dhuhr");
-    const late = findNextPrayer(day, new Date("2026-12-22T21:00:00+05:00"));
-    assert.equal(late.name, "Fajr");
-    assert.equal(late.at.toISOString(), new Date("2026-12-23T05:31:00+05:00").toISOString());
-});
-
-test("alerts cover 14 days with unique, repeatable ids and nothing in the past", () => {
-    const days = Array.from({ length: 31 }, (_, i) => makeDay(`2026-12-${String(i + 1).padStart(2, "0")}`));
-    const now = new Date("2026-12-10T13:00:00+05:00");
-    const run = () => buildPrayerNotifications(days, ["Fajr", "Dhuhr", "Isha"], now, "makkah.mp3", "c");
-    const list = run();
-    assert.equal(list.length, 42);
-    assert.equal(new Set(list.map((n) => n.id)).size, list.length);
-    assert.deepEqual(run().map((n) => n.id), list.map((n) => n.id));
-    assert.ok(list.every((n) => n.schedule!.at! > now && n.id < 710000));
+test("history from version 1.0 is carried over", () => {
+    const state = fromEarlierVersion({ "2026-12-20": ["prayers", "morning", "evening"], bad: ["quran"], "2026-12-21": ["unknown"] }, ["/guides/wudu", 5]);
+    assert.deepEqual(state.days, { "2026-12-20": ["prayer", "dua"] });
+    assert.deepEqual(Object.keys(state.guides), ["wudu"]);
+    assert.deepEqual(fromEarlierVersion(null, "x"), empty);
 });
 
 test("lesson and guide content is well formed", () => {

@@ -1,24 +1,17 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { PrayerCard } from "@/components/prayer-times/PrayerCard";
+import { AppPage, PageIntro } from "@/components/layout/AppPage";
 
 export default function PrayerTimesPage() {
     return (
         <div className="min-h-screen flex flex-col bg-background font-sans">
             <Header />
 
-            <main className="flex-grow container mx-auto px-4 py-24">
-                <div className="text-center mb-12">
-                    <h1 className="text-4xl md:text-5xl font-serif font-bold text-primary mb-4">
-                        Prayer Times
-                    </h1>
-                    <p className="text-muted-foreground max-w-2xl mx-auto">
-                        For your city or your exact location, with adhan alerts for the prayers you choose.
-                    </p>
-                </div>
-
+            <AppPage width="reading">
+                <PageIntro eyebrow="Your daily rhythm" title="Prayer Times" description="Precise local times, calculation settings and prayer alerts—kept clear so the next salah is always easy to see." />
                 <PrayerCard />
-            </main>
+            </AppPage>
 
             <Footer />
         </div>

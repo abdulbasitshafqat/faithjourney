@@ -1,6 +1,8 @@
 import { getSupportedBooks } from '@/lib/api/hadith';
 import BookCard from '@/components/hadith/BookCard';
 import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+import { AppPage, PageIntro } from "@/components/layout/AppPage";
 
 export const metadata = {
     title: 'Hadith Library',
@@ -14,26 +16,13 @@ export default function HadithDashboard() {
     const books = getSupportedBooks();
 
     return (
-        <main className="min-h-screen bg-background font-sans">
+        <div className="min-h-screen bg-background font-sans">
             <Header />
-            <div className="py-24 px-4 sm:px-6 lg:px-8">
-                <div className="max-w-7xl mx-auto">
-                    {/* Header */}
-                    <div className="text-center max-w-3xl mx-auto mb-16">
-                        <h1 className="text-4xl md:text-6xl font-serif font-bold text-primary mb-4">
-                            Hadith <span className="text-foreground">Collection</span>
-                        </h1>
-                        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                            Explore the authentic narrations of Prophet Muhammad (ﷺ).
-                            May these teachings illuminate your path.
-                        </p>
-                        <div className="mt-8 flex justify-center">
-                            <div className="h-1.5 w-24 bg-gradient-to-r from-primary to-secondary rounded-full" />
-                        </div>
-                    </div>
+            <AppPage>
+                    <PageIntro eyebrow="Authentic collections" title="Hadith Library" description="Read the preserved teachings of Prophet Muhammad ﷺ in a clear bilingual library designed for thoughtful study." />
 
                     {/* Books Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                         {books.map((book) => (
                             <BookCard
                                 key={book.id}
@@ -42,14 +31,9 @@ export default function HadithDashboard() {
                         ))}
                     </div>
 
-                    {/* Decorative Bottom Section */}
-                    <div className="mt-20 text-center">
-                        <p className="text-muted-foreground text-sm">
-                            Data provided by open-source Hadith API
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </main>
+                    <p className="mt-8 text-center text-xs text-muted-foreground">Arabic, Urdu and English editions · saved locally for reliable reading</p>
+            </AppPage>
+            <Footer />
+        </div>
     );
 }
