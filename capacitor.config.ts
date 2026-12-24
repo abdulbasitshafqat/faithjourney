@@ -7,6 +7,10 @@ const config: CapacitorConfig = {
   // Web previews keep using the standard export directory.
   webDir: process.env.CAPACITOR_BUILD === 'true' ? '.next-capacitor' : 'out',
   plugins: {
+    LocalNotifications: {
+      smallIcon: 'ic_stat_faithjourney',
+      iconColor: '#0F5C4A',
+    },
     SystemBars: {
       insetsHandling: 'css',
       style: 'DARK',

@@ -185,22 +185,29 @@ async function getFallbackAyahs(surahId: number): Promise<Ayah[]> {
     });
 }
 
-export async function getAyahs(surahId: number, translations = "20,54,234"): Promise<Ayah[]> {
+const AYAHS_PER_PAGE = 50;
+
+/**
+ * Loads a whole surah. A long one comes in pages: the first is handed to
+ * onFirstPage at once so reading can start, and the rest load side by side.
+ */
+export async function getAyahs(
+    surahId: number,
+    translations = "20,54,234",
+    onFirstPage?: (ayahs: Ayah[]) => void,
+): Promise<Ayah[]> {
+    const getPage = (page: number) => fetchJson<{ verses?: Ayah[]; pagination?: { total_pages?: number } }>(
+        `${QURAN_COM_BASE_URL}/verses/by_chapter/${surahId}?language=en&words=true&word_fields=text_uthmani,id,position&translations=${translations}&fields=text_uthmani&per_page=${AYAHS_PER_PAGE}&page=${page}`,
+        "Quran.com verses",
+    );
     try {
-        const allVerses: Ayah[] = [];
-        let page = 1;
-        const perPage = 50;
-        while (page <= 10) {
-            const data = await fetchJson<{ verses?: Ayah[] }>(
-                `${QURAN_COM_BASE_URL}/verses/by_chapter/${surahId}?language=en&words=true&word_fields=text_uthmani,id,position&translations=${translations}&fields=text_uthmani&per_page=${perPage}&page=${page}`,
-                "Quran.com verses",
-            );
-            const verses = data.verses ?? [];
-            allVerses.push(...verses);
-            if (verses.length < perPage) return allVerses;
-            page += 1;
-        }
-        return allVerses;
+        const first = await getPage(1);
+        const verses = first.verses ?? [];
+        const pageCount = Math.min(10, first.pagination?.total_pages ?? 1);
+        if (pageCount <= 1) return verses;
+        if (verses.length) onFirstPage?.(verses);
+        const rest = await Promise.all(Array.from({ length: pageCount - 1 }, (_, index) => getPage(index + 2)));
+        return [...verses, ...rest.flatMap((page) => page.verses ?? [])];
     } catch (error) {
         console.warn("Quran.com verses unavailable; using AlQuran Cloud fallback.", error);
         return getFallbackAyahs(surahId);

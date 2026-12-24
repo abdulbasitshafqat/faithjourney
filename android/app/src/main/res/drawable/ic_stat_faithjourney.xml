@@ -1,0 +1,7 @@
+<!-- Status-bar icon: a crescent and star. Android draws only the shape, in one colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,3A9,9 0,1 0,21 12.6A7.2,7.2 0,1 1,12 3Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M17.5,2.5L18.5,5L21,6L18.5,7L17.5,9.5L16.5,7L14,6L16.5,5Z" />
+</vector>

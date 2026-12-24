@@ -4,11 +4,10 @@ import { useEffect } from 'react';
 import { App } from '@capacitor/app';
 import { useRouter, usePathname } from 'next/navigation';
 import { Toast } from '@capacitor/toast';
-import { LocalNotifications } from '@capacitor/local-notifications';
-import { dailyAyats } from '@/lib/data/daily-ayats';
-import { duasData } from '@/lib/data/duas';
+import { syncDailyReminders } from '@/lib/daily-reminders';
 import { useWebMCP } from '@/hooks/useWebMCP';
 import { supabase } from '@/lib/supabase';
+import { describeAuthLinkError } from '@/lib/auth-redirect';
 import { Browser } from '@capacitor/browser';
 import { PermissionPrimer } from '@/components/onboarding/PermissionPrimer';
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
@@ -98,7 +97,7 @@ export default function AppFlowProvider({ children }: { children: React.ReactNod
                 }
             } catch (err: unknown) {
                 console.error("Deep link auth error:", err instanceof Error ? err.message : err);
-                localStorage.setItem('fj_auth_message', err instanceof Error ? err.message : 'Sign in could not be completed.');
+                localStorage.setItem('fj_auth_message', describeAuthLinkError(err));
                 await Browser.close().catch(() => undefined);
                 router.replace('/auth');
             }
@@ -127,111 +126,10 @@ export default function AppFlowProvider({ children }: { children: React.ReactNod
             }
         }) : null;
 
-        const scheduleDailyAyat = async () => {
-            try {
-                if (!isPluginAvailable("LocalNotifications")) return;
-                let isEnabled = false;
-                if (typeof window !== "undefined") {
-                    const saved = localStorage.getItem("fj_notification_preferences");
-                    if (saved) {
-                        try {
-                            isEnabled = JSON.parse(saved).dailyAyat === true;
-                        } catch {
-                            localStorage.removeItem("fj_notification_preferences");
-                        }
-                    }
-                }
-
-                const pending = await LocalNotifications.getPending();
-                const dailyNotification = pending.notifications.find(n => n.id === 88888);
-
-                if (!isEnabled) {
-                    if (dailyNotification) {
-                        await LocalNotifications.cancel({ notifications: [dailyNotification] });
-                    }
-                    return;
-                }
-
-                const permission = await LocalNotifications.checkPermissions();
-                if (permission.display !== "granted") return;
-
-                if (!dailyNotification) {
-                    const ayat = dailyAyats[Math.floor(Math.random() * dailyAyats.length)];
-                    const scheduleDate = new Date();
-                    scheduleDate.setHours(9);
-                    scheduleDate.setMinutes(0);
-                    if (scheduleDate <= new Date()) scheduleDate.setDate(scheduleDate.getDate() + 1);
-
-                    await LocalNotifications.schedule({
-                        notifications: [{
-                            title: "Daily Verse",
-                            body: `"${ayat.text}" - ${ayat.reference}`,
-                            id: 88888,
-                            schedule: { at: scheduleDate, every: 'day', allowWhileIdle: true }
-                        }]
-                    });
-                }
-            } catch (error) {
-                console.error("Error scheduling daily ayat:", error);
-            }
-        };
-
-        const scheduleDailyDua = async () => {
-            try {
-                if (!isPluginAvailable("LocalNotifications")) return;
-                let isEnabled = false;
-                if (typeof window !== "undefined") {
-                    const saved = localStorage.getItem("fj_notification_preferences");
-                    if (saved) {
-                        try {
-                            isEnabled = JSON.parse(saved).dailyDua === true;
-                        } catch {
-                            localStorage.removeItem("fj_notification_preferences");
-                        }
-                    }
-                }
-
-                const pending = await LocalNotifications.getPending();
-                const dailyDuaNotification = pending.notifications.find(n => n.id === 99999);
-
-                if (!isEnabled) {
-                    if (dailyDuaNotification) {
-                        await LocalNotifications.cancel({ notifications: [dailyDuaNotification] });
-                    }
-                    return;
-                }
-
-                const permission = await LocalNotifications.checkPermissions();
-                if (permission.display !== "granted") return;
-
-                if (!dailyDuaNotification) {
-                    const today = new Date();
-                    const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
-                    const dua = duasData[dayOfYear % duasData.length];
-
-                    const scheduleDate = new Date();
-                    scheduleDate.setHours(20); // 8 PM
-                    scheduleDate.setMinutes(0);
-                    if (scheduleDate <= new Date()) scheduleDate.setDate(scheduleDate.getDate() + 1);
-
-                    await LocalNotifications.schedule({
-                        notifications: [{
-                            title: "Daily Dua",
-                            body: `${dua.translations.en}`,
-                            id: 99999,
-                            schedule: { at: scheduleDate, every: 'day', allowWhileIdle: true }
-                        }]
-                    });
-
-                }
-            } catch (error) {
-                console.error("Error scheduling daily dua:", error);
-            }
-        };
-
         const syncSpiritualReminders = () => {
-            void scheduleDailyAyat();
-            void scheduleDailyDua();
+            void syncDailyReminders().catch((error: unknown) => {
+                console.warn("Daily reminders could not be refreshed.", error);
+            });
         };
 
         const syncPrayerAlerts = () => {

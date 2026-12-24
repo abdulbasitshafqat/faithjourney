@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -135,12 +135,22 @@ export default function SurahView({ id }: SurahViewProps) {
         retry: 2,
     });
 
-    const { data: ayahs, isLoading: isAyahsLoading, isFetching: isAyahsFetching, isError: isAyahsError, refetch: refetchAyahs } = useQuery({
+    // A long surah opens with its first page while the rest loads. A link to an ayah
+    // beyond that page waits for the whole surah, so the reader never lands short of it.
+    const [firstPage, setFirstPage] = useState<{ key: string; ayahs: Ayah[] } | null>(null);
+    const ayahsKey = `${id}|${translationIds}`;
+    const { data: allAyahs, isFetching: isAyahsFetching, isError: isAyahsError, refetch: refetchAyahs } = useQuery({
         queryKey: ["ayahs", id, translationIds],
-        queryFn: () => getAyahs(id, translationIds),
+        queryFn: () => getAyahs(id, translationIds, (loaded) => {
+            const target = window.location.hash.match(/^#ayah-(\d+)-(\d+)$/);
+            if (target && Number(target[1]) === id && Number(target[2]) > loaded.length) return;
+            setFirstPage({ key: ayahsKey, ayahs: loaded });
+        }),
         enabled: isReady,
         retry: 2,
     });
+    const ayahs = allAyahs ?? (firstPage?.key === ayahsKey ? firstPage.ayahs : undefined);
+    const isPartial = Boolean(ayahs) && !allAyahs;
 
     const tajweedQuery = useQuery({
         queryKey: ["tajweed-ayahs", id],
@@ -182,6 +192,7 @@ export default function SurahView({ id }: SurahViewProps) {
     // Resume and shared links end in #ayah-<surah>-<ayah>. Show enough rows, then go there,
     // and wait for that before recording a reading place, or opening the page would reset it to ayah 1.
     const [arrived, setArrived] = useState(false);
+    const placedSurah = useRef<number | null>(null);
     useEffect(() => {
         if (!ayahs) return;
         let stopScroll: (() => void) | undefined;
@@ -189,15 +200,18 @@ export default function SurahView({ id }: SurahViewProps) {
         const go = () => {
             const [, surahPart, ayahPart] = window.location.hash.match(/^#ayah-(\d+)-(\d+)$/) ?? [];
             const target = Number(ayahPart);
+            if (Number(surahPart) === id && target > ayahs.length && isPartial) { placedSurah.current = null; return; }
+            placedSurah.current = id;
             if (Number(surahPart) !== id || target < 1 || target > ayahs.length) return setArrived(true);
             if (preferences.readerMode === "focus") { setFocusIndex(target - 1); return setArrived(true); }
             setVisibleCount((current) => Math.max(current, Math.min(ayahs.length, target + 10)));
             timer = window.setTimeout(() => { stopScroll = scrollToSettled(`ayah-${id}-${target}`); setArrived(true); }, 60);
         };
-        const first = window.setTimeout(go, 0);
+        // Once placed, the rest of the surah arriving must not move the reader again.
+        const first = placedSurah.current === id ? 0 : window.setTimeout(go, 0);
         window.addEventListener("hashchange", go);
         return () => { window.clearTimeout(first); window.clearTimeout(timer); stopScroll?.(); window.removeEventListener("hashchange", go); };
-    }, [ayahs, id, preferences.readerMode]);
+    }, [ayahs, id, isPartial, preferences.readerMode]);
 
     useEffect(() => {
         if (!ayahs || !arrived || preferences.readerMode !== "flow") return;
@@ -223,16 +237,28 @@ export default function SurahView({ id }: SurahViewProps) {
         if (arrived && preferences.readerMode === "focus") updateProgress(id, focusIndex + 1);
     }, [arrived, focusIndex, id, preferences.readerMode, updateProgress]);
 
-    const handleJump = (event: React.FormEvent) => {
-        event.preventDefault();
-        if (!ayahs) return;
-        const target = Math.min(ayahs.length, Math.max(1, Number(jumpAyah)));
-        if (!Number.isFinite(target)) return;
+    const goToAyah = useCallback((target: number) => {
         if (preferences.readerMode === "focus") setFocusIndex(target - 1);
         else {
             setVisibleCount((current) => Math.max(current, target));
             window.setTimeout(() => document.getElementById(`ayah-${id}-${target}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
         }
+    }, [id, preferences.readerMode]);
+
+    const [pendingJump, setPendingJump] = useState<number | null>(null);
+    useEffect(() => {
+        if (!pendingJump || !allAyahs) return;
+        const timer = window.setTimeout(() => { goToAyah(Math.min(allAyahs.length, pendingJump)); setPendingJump(null); }, 0);
+        return () => window.clearTimeout(timer);
+    }, [allAyahs, goToAyah, pendingJump]);
+
+    const handleJump = (event: React.FormEvent) => {
+        event.preventDefault();
+        if (!ayahs || !surah) return;
+        const target = Math.min(surah.verses_count, Math.max(1, Number(jumpAyah)));
+        if (!Number.isFinite(target)) return;
+        if (target > ayahs.length) setPendingJump(target);
+        else goToAyah(target);
         setJumpAyah("");
     };
 
@@ -269,7 +295,7 @@ export default function SurahView({ id }: SurahViewProps) {
         }
     };
 
-    if (isSurahLoading || isAyahsLoading || !isReady) {
+    if (isSurahLoading || !isReady || (!ayahs && !isAyahsError)) {
         return (
             <div className="min-h-screen bg-background font-sans">
                 <Header />
@@ -298,7 +324,8 @@ export default function SurahView({ id }: SurahViewProps) {
         );
     }
 
-    const focusAyah = ayahs[focusIndex];
+    const ayahCount = isPartial ? surah.verses_count : ayahs.length;
+    const focusAyah = ayahs[Math.min(focusIndex, ayahs.length - 1)];
     const renderedAyahs = preferences.readerMode === "focus" ? [focusAyah] : ayahs.slice(0, visibleCount);
     const selectedPrimary = quranTranslationOptions.find((option) => option.id === preferences.translationId)!;
     const selectedSecondary = quranTranslationOptions.find((option) => option.id === preferences.secondaryTranslationId);
@@ -425,13 +452,13 @@ export default function SurahView({ id }: SurahViewProps) {
                     <div className="flex items-center gap-3">
                         <ListMusic className="h-5 w-5 text-secondary" />
                         <div>
-                            <p className="text-xs font-bold">{preferences.readerMode === "focus" ? `Focus · Ayah ${focusIndex + 1} of ${ayahs.length}` : visibleCount >= ayahs.length ? `All ${ayahs.length} ayahs` : `Showing ${visibleCount} of ${ayahs.length} ayahs`}</p>
+                            <p className="text-xs font-bold">{preferences.readerMode === "focus" ? `Focus · Ayah ${focusIndex + 1} of ${ayahCount}` : visibleCount >= ayahCount ? `All ${ayahCount} ayahs` : `Showing ${Math.min(visibleCount, ayahs.length)} of ${ayahCount} ayahs`}</p>
                             <p className="text-[10px] text-muted-foreground">{selectedPrimary.language}{selectedSecondary ? ` + ${selectedSecondary.language}` : ""}{preferences.showTransliteration ? " + transliteration" : ""}{preferences.showTajweed ? tajweedQuery.isError ? " · Tajweed unavailable" : tajweedQuery.isLoading ? " · loading Tajweed…" : " · colour Tajweed" : ""}</p>
                         </div>
                     </div>
                     <form onSubmit={handleJump} className="flex gap-2">
-                        <Input type="number" inputMode="numeric" aria-label="Ayah number" placeholder="Go to ayah" className="h-10 min-w-0 rounded-xl sm:w-44" value={jumpAyah} onChange={(event) => setJumpAyah(event.target.value)} min={1} max={ayahs.length} />
-                        <Button type="submit" variant="outline" className="h-10 rounded-xl">Go</Button>
+                        <Input type="number" inputMode="numeric" aria-label="Ayah number" placeholder="Go to ayah" className="h-10 min-w-0 rounded-xl sm:w-44" value={jumpAyah} onChange={(event) => setJumpAyah(event.target.value)} min={1} max={ayahCount} />
+                        <Button type="submit" variant="outline" className="h-10 rounded-xl" disabled={pendingJump !== null}>{pendingJump !== null ? "Loading…" : "Go"}</Button>
                     </form>
                 </section>
 
@@ -446,14 +473,14 @@ export default function SurahView({ id }: SurahViewProps) {
                     <div className="mb-7 whitespace-nowrap py-4 text-center font-arabic text-[clamp(1.25rem,7vw,3rem)] leading-normal text-secondary" lang="ar" dir="rtl">﷽</div>
                 )}
 
-                <section className={cn("fj-surface mx-auto max-w-4xl overflow-hidden rounded-[1.75rem]", isAyahsFetching && "opacity-70")} aria-busy={isAyahsFetching}>
+                <section className={cn("fj-surface mx-auto max-w-4xl overflow-hidden rounded-[1.75rem]", isAyahsFetching && !isPartial && "opacity-70")} aria-busy={isAyahsFetching}>
                     {renderedAyahs.map(renderAyah)}
                 </section>
 
-                {preferences.readerMode === "flow" && visibleCount < ayahs.length && (
+                {preferences.readerMode === "flow" && visibleCount < ayahCount && (
                     <div className="mt-6 text-center">
-                        <Button variant="outline" className="min-h-11 rounded-full px-6" onClick={() => setVisibleCount((current) => Math.min(ayahs.length, current + AYAH_BATCH_SIZE))}>
-                            Load next {Math.min(AYAH_BATCH_SIZE, ayahs.length - visibleCount)} ayahs
+                        <Button variant="outline" className="min-h-11 rounded-full px-6" disabled={visibleCount >= ayahs.length} onClick={() => setVisibleCount((current) => Math.min(ayahs.length, current + AYAH_BATCH_SIZE))}>
+                            {visibleCount >= ayahs.length ? "Loading more ayahs…" : `Load next ${Math.min(AYAH_BATCH_SIZE, ayahCount - visibleCount)} ayahs`}
                         </Button>
                         <p className="mt-2 text-[10px] text-muted-foreground">Loaded in smaller groups to keep older phones stable.</p>
                     </div>
@@ -462,7 +489,7 @@ export default function SurahView({ id }: SurahViewProps) {
                 {preferences.readerMode === "focus" && (
                     <div className="sticky bottom-[5.4rem] z-30 mx-auto mt-6 flex max-w-sm items-center justify-between rounded-full border border-border/80 bg-card/95 p-2 shadow-2xl backdrop-blur-xl md:bottom-6">
                         <Button variant="ghost" className="rounded-full" disabled={focusIndex === 0} onClick={() => setFocusIndex((current) => Math.max(0, current - 1))}><ChevronLeft className="h-4 w-4" /> Previous</Button>
-                        <span className="text-xs font-bold text-secondary">{focusIndex + 1} / {ayahs.length}</span>
+                        <span className="text-xs font-bold text-secondary">{focusIndex + 1} / {ayahCount}</span>
                         <Button variant="ghost" className="rounded-full" disabled={focusIndex >= ayahs.length - 1} onClick={() => setFocusIndex((current) => Math.min(ayahs.length - 1, current + 1))}>Next <ChevronRight className="h-4 w-4" /></Button>
                     </div>
                 )}
