@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/quran/20-taha", "destination": "/quran/20-ta-ha", "permanent": true },
+    { "source": "/quran/21-al-anbya", "destination": "/quran/21-al-anbiya", "permanent": true },
+    { "source": "/quran/42-ash-shuraa", "destination": "/quran/42-ash-shura", "permanent": true },
+    { "source": "/quran/58-al-mujadila", "destination": "/quran/58-al-mujadilah", "permanent": true },
+    { "source": "/quran/61-as-saf", "destination": "/quran/61-as-saff", "permanent": true },
+    { "source": "/quran/93-ad-duhaa", "destination": "/quran/93-ad-duha", "permanent": true }
+  ]
+}

@@ -185,7 +185,7 @@ async function getFallbackAyahs(surahId: number): Promise<Ayah[]> {
     });
 }
 
-export async function getAyahs(surahId: number, translations = "20,54,234,57"): Promise<Ayah[]> {
+export async function getAyahs(surahId: number, translations = "20,54,234"): Promise<Ayah[]> {
     try {
         const allVerses: Ayah[] = [];
         let page = 1;
