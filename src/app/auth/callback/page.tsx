@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { describeAuthLinkError } from "@/lib/auth-redirect";
 import { Loader2 } from "lucide-react";
 
 export default function AuthCallback() {
@@ -40,7 +41,7 @@ export default function AuthCallback() {
         }
       } catch (err) {
         console.error("Auth callback error:", err);
-        localStorage.setItem("fj_auth_message", err instanceof Error ? err.message : "Authentication could not be completed.");
+        localStorage.setItem("fj_auth_message", describeAuthLinkError(err));
         redirectPath = "/auth";
         setStatus("Authentication failed. Redirecting...");
       } finally {

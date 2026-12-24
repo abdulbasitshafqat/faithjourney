@@ -36,7 +36,20 @@ export function useJourneyProgress() {
                     .eq("user_id", user.id)
                     .maybeSingle();
                 if (error) throw error;
-                if (!data?.last_surah_id || !data?.last_ayah_id) return;
+                if (!data?.last_surah_id || !data?.last_ayah_id) {
+                    // First sign-in: carry over the place reached as a guest.
+                    // An existing cloud place is never overwritten from here.
+                    const guest = readQuranReadingProgress();
+                    if (!guest) return;
+                    const { error: saveError } = await supabase.from("user_progress").upsert({
+                        user_id: user.id,
+                        last_surah_id: guest.surahId,
+                        last_ayah_id: guest.ayahId,
+                        updated_at: guest.updatedAt,
+                    });
+                    if (saveError) throw saveError;
+                    return;
+                }
                 const cloud: QuranReadingProgress = {
                     surahId: data.last_surah_id,
                     ayahId: data.last_ayah_id,

@@ -95,4 +95,6 @@ Account deletion: https://www.faithjourney.pro/account-deletion
 - Six surahs that did not open from the Quran page now open
 - Clearer transliteration, word by word
 - The bismillah is no longer cut off on phones
+- Daily verse and dua reminders now arrive every day
+- Prayer alerts ask for your city before they are set
 - Go to ayah and audio now show the start of long ayahs

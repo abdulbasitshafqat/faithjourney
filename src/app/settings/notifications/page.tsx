@@ -9,6 +9,7 @@ import { useState, useEffect } from "react";
 import { canUseNativeNotifications, createAdhanChannel, scheduleAdhanTest } from "@/lib/adhan-scheduler";
 import Link from "next/link";
 import { ALERT_DAYS, PRAYER_NAMES, readEnabledPrayerAlerts, updatePrayerAlerts } from "@/lib/prayer-notifications";
+import { isReminderId } from "@/lib/daily-reminders";
 import { toast } from "@/hooks/use-toast";
 import { Switch } from "@/components/ui/switch";
 import { LocalNotifications } from "@capacitor/local-notifications";
@@ -103,7 +104,7 @@ export default function NotificationSettingsPage() {
                 }
                 const pending = await LocalNotifications.getPending();
                 const toCancel = pending.notifications.filter(
-                    n => n.extra?.prayerName === key || (key === 'dailyAyat' && n.id === 88888) || (key === 'dailyDua' && n.id === 99999)
+                    n => (key === 'dailyAyat' || key === 'dailyDua') && isReminderId(key, n.id)
                 );
                 if (toCancel.length > 0) {
                     await LocalNotifications.cancel({ notifications: toCancel });

@@ -2,7 +2,7 @@ import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import type { LocalNotificationSchema } from "@capacitor/local-notifications";
 import { getPrayerCalendar, type CalendarResponse } from "@/lib/api/prayer-times";
-import { readPrayerLocation } from "@/lib/prayer-location";
+import { hasChosenPrayerLocation, readPrayerLocation, requestAndSavePrayerLocation } from "@/lib/prayer-location";
 
 export const PRAYER_ALERTS_KEY = "fj_prayer_alerts";
 export const PRAYER_ALERTS_EVENT = "faithjourney:prayer-alert-preferences";
@@ -132,9 +132,10 @@ async function getPermissionState(request: boolean): Promise<"granted" | "denied
             await LocalNotifications.changeExactNotificationSetting();
             exact = await LocalNotifications.checkExactNotificationSetting();
         }
-        if (exact.exact_alarm !== "granted") {
-            if (request) throw new Error("Allow Alarms & reminders for Faith Journey in Android settings so prayer alerts arrive on time.");
-            return "denied";
+        // Without exact alarms Android still delivers, a little late. A renewal
+        // keeps going in that case: a late alert is better than none.
+        if (exact.exact_alarm !== "granted" && request) {
+            throw new Error("Allow Alarms & reminders for Faith Journey in Android settings so prayer alerts arrive on time.");
         }
     }
     return "granted";
@@ -345,12 +346,30 @@ export function syncPrayerNotifications(options: Parameters<typeof syncPrayerNot
     return task;
 }
 
+/** Alerts must never be set for the app's Karachi starting point by accident. */
+async function ensurePrayerLocation() {
+    if (!canUseNativeNotifications() || hasChosenPrayerLocation()) return;
+    try {
+        await requestAndSavePrayerLocation();
+    } catch {
+        throw new Error("Choose your city in Prayer times first, so alerts match where you are.");
+    }
+}
+
+/** Removes every prayer alert held by the phone, for example when the account and its local data are deleted. */
+export function cancelAllPrayerNotifications() {
+    return syncPrayerNotifications({ prayerNames: [] });
+}
+
 export async function updatePrayerAlerts(nextNames: readonly string[]) {
     const next = normalizePrayerNames([...nextNames]);
     const previous = readEnabledPrayerAlerts();
     const added = next.some((name) => !previous.includes(name));
     const removed = previous.filter((name) => !next.includes(name));
-    if (added) await requestPrayerNotificationAccess();
+    if (added) {
+        await ensurePrayerLocation();
+        await requestPrayerNotificationAccess();
+    }
 
     saveEnabledPrayerAlerts(next);
     try {

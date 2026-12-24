@@ -23,12 +23,16 @@ const supabaseAnonKey = configuredAnonKey || 'offline-anon-key';
 
 const isNativeRuntime = typeof window !== 'undefined' && Capacitor.isNativePlatform();
 
+const isAuthCallbackPage = typeof window !== 'undefined' && window.location.pathname.startsWith('/auth/callback');
+
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
         flowType: 'pkce',
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: !isNativeRuntime,
+        // The callback page exchanges the sign-in code itself. The code works
+        // once, so if the client used it first the page would report an error.
+        detectSessionInUrl: !isNativeRuntime && !isAuthCallbackPage,
         storageKey: 'faithjourney-auth',
     },
 });

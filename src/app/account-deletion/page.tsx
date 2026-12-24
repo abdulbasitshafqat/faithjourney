@@ -7,6 +7,8 @@ import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { supabase } from "@/lib/supabase";
+import { syncDailyReminders } from "@/lib/daily-reminders";
+import { cancelAllPrayerNotifications } from "@/lib/prayer-notifications";
 import { clearJourney } from "@/lib/journey/store";
 import { Loader2, ShieldAlert, Trash2 } from "lucide-react";
 
@@ -39,6 +41,11 @@ export default function AccountDeletionPage() {
         Object.keys(localStorage)
             .filter((key) => key.startsWith("fj_"))
             .forEach((key) => localStorage.removeItem(key));
+        // The phone holds up to two weeks of alerts by itself; clearing the
+        // settings alone would leave the adhan playing with every switch off.
+        await Promise.all([cancelAllPrayerNotifications(), syncDailyReminders()]).catch((cancelError) => {
+            console.warn("Scheduled alerts could not be cleared.", cancelError);
+        });
         clearJourney();
         setEmail(null);
         setConfirming(false);
@@ -57,7 +64,7 @@ export default function AccountDeletionPage() {
                         </div>
                         <h1 className="font-serif text-3xl font-semibold leading-none">Delete your account</h1>
                         <CardDescription className="text-base">
-                            Permanently remove your Faith Journey account and its synced profile, reading progress, and streak data.
+                            Permanently remove your Faith Journey account and its synced profile, reading progress, bookmarks, and streak data.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6">

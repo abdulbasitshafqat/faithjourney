@@ -65,6 +65,11 @@ export function savePresetPrayerLocation(city: PrayerLocation): SavedPrayerLocat
     return location;
 }
 
+/** False while the app is only showing its Karachi starting point. */
+export function hasChosenPrayerLocation() {
+    return Date.parse(readPrayerLocation().updatedAt) > 0;
+}
+
 export function readPrayerLocation(): SavedPrayerLocation {
     const fallback = PRAYER_LOCATION_BY_NAME.Karachi;
     const fallbackLocation: SavedPrayerLocation = {
