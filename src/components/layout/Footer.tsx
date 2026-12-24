@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CurrentYear } from "@/components/layout/CurrentYear";
 
 export function Footer() {
     return (
@@ -98,7 +99,7 @@ export function Footer() {
                 </div>
 
                 <div className="mt-10 border-t pt-6 text-center text-xs text-muted-foreground">
-                    <p>&copy; {new Date().getFullYear()} Faith Journey · Free, private and ad-free.</p>
+                    <p>&copy; <CurrentYear />Faith Journey · Free, private and ad-free.</p>
                 </div>
             </div>
         </footer>

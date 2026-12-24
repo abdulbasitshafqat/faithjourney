@@ -119,7 +119,7 @@ export default function TermsPage() {
 
                     <section className="pt-8 border-t border-border/50">
                         <p className="text-sm text-muted-foreground">
-                            Last Updated: {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                            Last Updated: December 22, 2026
                         </p>
                     </section>
                 </div>

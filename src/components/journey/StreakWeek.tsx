@@ -1,12 +1,15 @@
 "use client";
 
 import { Flame } from "lucide-react";
+import { useMounted } from "@/hooks/use-mounted";
 import { addDays, dayKey } from "@/lib/dates";
 import { getStreak, toggleExcused, useJourney } from "@/lib/journey/store";
 import { cn } from "@/lib/utils";
 
 export function StreakWeek({ showExcuse = false }: { showExcuse?: boolean }) {
     const state = useJourney();
+    // The page is built on another day, so weekday names wait for the visitor's clock.
+    const mounted = useMounted();
     const today = new Date();
     const { current, best, doneToday } = getStreak(state, today);
     const excused = Boolean(state.excused[dayKey(today)]);
@@ -31,9 +34,9 @@ export function StreakWeek({ showExcuse = false }: { showExcuse?: boolean }) {
                     const label = state.excused[key] && !active ? "excused" : active ? "active" : "no activity";
                     return (
                         <li key={key} className="text-center text-xs font-semibold text-muted-foreground">
-                            <span className="sr-only">{date.toLocaleDateString("en", { weekday: "long" })}: {label}</span>
+                            <span className="sr-only">{mounted ? `${date.toLocaleDateString("en", { weekday: "long" })}: ${label}` : ""}</span>
                             <span aria-hidden className={cn("mx-auto mb-1 block h-9 w-full max-w-10 rounded-lg border", active ? "border-primary bg-primary" : state.excused[key] ? "border-dashed border-primary bg-primary/10" : "border-border bg-muted/50")} />
-                            <span aria-hidden>{date.toLocaleDateString("en", { weekday: "narrow" })}</span>
+                            <span aria-hidden>{mounted ? date.toLocaleDateString("en", { weekday: "narrow" }) : "\u00a0"}</span>
                         </li>
                     );
                 })}
