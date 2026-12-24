@@ -34,6 +34,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { getCanonicalSurahPath } from "@/lib/data/surah-names";
+import { getTransliteration } from "@/lib/quran-transliteration";
 import { scrollToSettled } from "@/lib/scroll";
 import { useProgress } from "@/hooks/useProgress";
 import { useQuranPreferences, quranTranslationOptions } from "@/hooks/useQuranPreferences";
@@ -125,7 +126,6 @@ export default function SurahView({ id }: SurahViewProps) {
     const translationIds = useMemo(() => {
         const ids = [preferences.translationId];
         if (preferences.secondaryTranslationId && preferences.secondaryTranslationId !== preferences.translationId) ids.push(preferences.secondaryTranslationId);
-        if (preferences.showTransliteration) ids.push(57);
         return [...new Set(ids)].join(",");
     }, [preferences]);
 
@@ -174,7 +174,7 @@ export default function SurahView({ id }: SurahViewProps) {
         const timer = window.setTimeout(() => {
             if (preferences.readerMode === "focus") setFocusIndex(verseIndex);
             else setVisibleCount((current) => Math.max(current, verseIndex + 1));
-            document.getElementById(`ayah-${activeVerseKey.replace(":", "-")}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+            document.getElementById(`ayah-${activeVerseKey.replace(":", "-")}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 30);
         return () => window.clearTimeout(timer);
     }, [activeVerseKey, ayahs, currentSurahId, id, preferences.readerMode]);
@@ -231,7 +231,7 @@ export default function SurahView({ id }: SurahViewProps) {
         if (preferences.readerMode === "focus") setFocusIndex(target - 1);
         else {
             setVisibleCount((current) => Math.max(current, target));
-            window.setTimeout(() => document.getElementById(`ayah-${id}-${target}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+            window.setTimeout(() => document.getElementById(`ayah-${id}-${target}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
         }
         setJumpAyah("");
     };
@@ -307,7 +307,7 @@ export default function SurahView({ id }: SurahViewProps) {
         const verseIndex = Math.max(0, Number(ayah.verse_key.split(":")[1]) - 1);
         const primaryTranslation = ayah.translations?.find((translation) => translation.resource_id === preferences.translationId);
         const secondaryTranslation = ayah.translations?.find((translation) => translation.resource_id === preferences.secondaryTranslationId);
-        const transliteration = ayah.translations?.find((translation) => translation.resource_id === 57);
+        const transliteration = preferences.showTransliteration ? getTransliteration(ayah) : "";
         const isActive = activeVerseKey === ayah.verse_key;
         const isBookmarked = bookmarks.includes(ayah.verse_key);
         const tajweedText = tajweedByNumber.get(verseIndex + 1);
@@ -355,10 +355,10 @@ export default function SurahView({ id }: SurahViewProps) {
                 </p>
 
                 <div className={cn("mt-7 space-y-5 border-t border-border/65 pt-6", preferences.spacing === "compact" && "mt-5 space-y-3 pt-4")}>
-                    {preferences.showTransliteration && transliteration && (
+                    {transliteration && (
                         <div className="rounded-2xl bg-muted/35 p-4">
                             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-secondary">Transliteration</p>
-                            <p className="mt-1 font-serif italic leading-7 text-foreground/75" style={{ fontSize: `${preferences.transliterationSize}px` }}>{stripMarkup(transliteration.text)}</p>
+                            <p lang="ar-Latn" className="mt-1 font-arabic italic leading-8 text-foreground/75" style={{ fontSize: `${preferences.transliterationSize + 2}px` }}>{transliteration}</p>
                         </div>
                     )}
                     {primaryTranslation && (
@@ -430,7 +430,7 @@ export default function SurahView({ id }: SurahViewProps) {
                         </div>
                     </div>
                     <form onSubmit={handleJump} className="flex gap-2">
-                        <Input type="number" inputMode="numeric" aria-label="Ayah number" placeholder="Go to ayah" className="h-10 min-w-0 rounded-xl" value={jumpAyah} onChange={(event) => setJumpAyah(event.target.value)} min={1} max={ayahs.length} />
+                        <Input type="number" inputMode="numeric" aria-label="Ayah number" placeholder="Go to ayah" className="h-10 min-w-0 rounded-xl sm:w-44" value={jumpAyah} onChange={(event) => setJumpAyah(event.target.value)} min={1} max={ayahs.length} />
                         <Button type="submit" variant="outline" className="h-10 rounded-xl">Go</Button>
                     </form>
                 </section>
@@ -443,7 +443,7 @@ export default function SurahView({ id }: SurahViewProps) {
                 )}
 
                 {id !== 1 && id !== 9 && (
-                    <div className="mb-7 overflow-hidden py-4 text-center font-arabic text-4xl text-secondary sm:text-5xl" lang="ar" dir="rtl">﷽</div>
+                    <div className="mb-7 whitespace-nowrap py-4 text-center font-arabic text-[clamp(1.25rem,7vw,3rem)] leading-normal text-secondary" lang="ar" dir="rtl">﷽</div>
                 )}
 
                 <section className={cn("fj-surface mx-auto max-w-4xl overflow-hidden rounded-[1.75rem]", isAyahsFetching && "opacity-70")} aria-busy={isAyahsFetching}>

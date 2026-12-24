@@ -30,6 +30,7 @@ const lora = Lora({
 const amiri = Amiri({
   subsets: ["arabic"],
   weight: ["400", "700"],
+  style: ["normal", "italic"], // italic sets the Quran transliteration
   variable: "--font-amiri",
   display: "swap",
   preload: false, // loads when Arabic text appears

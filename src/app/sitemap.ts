@@ -3,9 +3,9 @@ import { articles } from "@/lib/data/knowledge";
 import { guideCards } from "@/lib/data/guides";
 import { allLessons, lessonHref } from "@/lib/data/paths";
 import { duaCategories } from "@/lib/data/duas";
-import { surahNames } from "@/lib/data/surah-names";
+import { getCanonicalSurahPath, surahNames } from "@/lib/data/surah-names";
 import { getBookSections } from "@/lib/api/hadith";
-import { getSurahSlug, getBookSlug } from "@/lib/utils";
+import { getBookSlug } from "@/lib/utils";
 
 export const dynamic = "force-static";
 
@@ -60,8 +60,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.9,
   }));
 
-  const surahRoutes = surahNames.map((name, index) => ({
-    url: `${baseUrl}/quran/${getSurahSlug(index + 1, name)}`,
+  const surahRoutes = surahNames.map((_, index) => ({
+    url: `${baseUrl}${getCanonicalSurahPath(index + 1)}`,
     lastModified,
     changeFrequency: "monthly" as const,
     priority: 0.8,

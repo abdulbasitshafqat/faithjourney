@@ -1,12 +1,11 @@
 import SurahView from "@/components/quran/SurahView";
 import { getSurahDetails } from "@/lib/api/quran";
 import { Metadata } from "next";
-import { getSurahSlug } from "@/lib/utils";
-import { surahNames } from "@/lib/data/surah-names";
+import { getCanonicalSurahPath, surahNames } from "@/lib/data/surah-names";
 
 export async function generateStaticParams() {
-    return surahNames.map((name, index) => ({
-        id: getSurahSlug(index + 1, name),
+    return surahNames.map((_, index) => ({
+        id: getCanonicalSurahPath(index + 1).slice("/quran/".length),
     }));
 }
 
@@ -27,10 +26,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
             openGraph: {
                 title: `Surah ${surah.name_simple} (${surah.name_arabic}) - FaithJourney`,
                 description: `Read and listen to Surah ${surah.name_simple} (${surah.translated_name.name}) with Urdu & English translation.`,
-                url: `https://www.faithjourney.pro/quran/${getSurahSlug(surahId, surah.name_simple)}`,
+                url: `https://www.faithjourney.pro${getCanonicalSurahPath(surahId)}`,
             },
             alternates: {
-                canonical: `/quran/${getSurahSlug(surahId, surah.name_simple)}`,
+                canonical: getCanonicalSurahPath(surahId),
             },
         };
     } catch {

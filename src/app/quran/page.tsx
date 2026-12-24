@@ -23,7 +23,7 @@ import { getSurahs } from "@/lib/api/quran";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getSurahSlug } from "@/lib/utils";
+import { getCanonicalSurahPath } from "@/lib/data/surah-names";
 
 interface LocalProgress {
     surahId: number;
@@ -70,7 +70,7 @@ export default function QuranPage() {
     }), [searchQuery, surahs]);
 
     const progressSurah = progress ? surahs?.find((surah) => surah.id === progress.surahId) : null;
-    const progressHref = progressSurah ? `${getSurahSlug(progressSurah.id, progressSurah.name_simple)}#ayah-${progressSurah.id}-${progress?.ayahId}` : null;
+    const progressHref = progressSurah ? `${getCanonicalSurahPath(progressSurah.id)}#ayah-${progressSurah.id}-${progress?.ayahId}` : null;
 
     return (
         <div className="min-h-screen bg-background font-sans">
@@ -96,7 +96,7 @@ export default function QuranPage() {
                             </p>
                             <div className="mt-5 flex flex-wrap gap-3">
                                 {progressHref && progressSurah ? (
-                                    <Link href={`/quran/${progressHref}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#d2ad6d] px-5 text-sm font-bold text-[#08251f] transition hover:bg-[#e0c087]">
+                                    <Link href={progressHref} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#d2ad6d] px-5 text-sm font-bold text-[#08251f] transition hover:bg-[#e0c087]">
                                         Continue {progressSurah.name_simple} · Ayah {progress?.ayahId}
                                         <ArrowRight className="h-4 w-4" />
                                     </Link>
@@ -167,7 +167,7 @@ export default function QuranPage() {
                                 filteredSurahs.map((surah) => (
                                     <Link
                                         key={surah.id}
-                                        href={`/quran/${getSurahSlug(surah.id, surah.name_simple)}`}
+                                        href={getCanonicalSurahPath(surah.id)}
                                         className="fj-list-row group grid min-h-[5.8rem] grid-cols-[2.65rem_1fr_auto] items-center gap-3 px-4 py-3 transition hover:bg-secondary/[0.07] sm:grid-cols-[3rem_1fr_auto] sm:gap-4 sm:px-6"
                                     >
                                         <span className="flex h-10 w-10 items-center justify-center rounded-full border border-secondary/25 bg-secondary/8 text-xs font-bold text-secondary">{surah.id}</span>
@@ -202,7 +202,7 @@ export default function QuranPage() {
                                 const surah = surahs?.find((item) => item.id === id);
                                 if (!surah) return <Skeleton key={id} className="h-28 rounded-2xl" />;
                                 return (
-                                    <Link key={id} href={`/quran/${getSurahSlug(id, surah.name_simple)}?mode=focus`} className="fj-surface group flex items-center justify-between rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-secondary/50">
+                                    <Link key={id} href={`${getCanonicalSurahPath(id)}?mode=focus`} className="fj-surface group flex items-center justify-between rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-secondary/50">
                                         <span>
                                             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-secondary">Focus practice</span>
                                             <span className="mt-1 block font-serif text-xl font-semibold">{surah.name_simple}</span>
@@ -244,7 +244,7 @@ export default function QuranPage() {
                                 {progressSurah && progressHref ? (
                                     <>
                                         <p className="mt-2 text-sm text-muted-foreground">{progressSurah.name_simple}, ayah {progress?.ayahId}</p>
-                                        <Link href={`/quran/${progressHref}`} className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-secondary">Continue reading <ArrowRight className="h-4 w-4" /></Link>
+                                        <Link href={progressHref} className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-secondary">Continue reading <ArrowRight className="h-4 w-4" /></Link>
                                     </>
                                 ) : (
                                     <p className="mt-2 text-sm leading-6 text-muted-foreground">Your journey begins when you open a surah. No account is required.</p>
