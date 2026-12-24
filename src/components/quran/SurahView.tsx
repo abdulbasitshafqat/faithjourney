@@ -174,7 +174,7 @@ export default function SurahView({ id }: SurahViewProps) {
         const timer = window.setTimeout(() => {
             if (preferences.readerMode === "focus") setFocusIndex(verseIndex);
             else setVisibleCount((current) => Math.max(current, verseIndex + 1));
-            document.getElementById(`ayah-${activeVerseKey.replace(":", "-")}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+            document.getElementById(`ayah-${activeVerseKey.replace(":", "-")}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 30);
         return () => window.clearTimeout(timer);
     }, [activeVerseKey, ayahs, currentSurahId, id, preferences.readerMode]);
@@ -231,7 +231,7 @@ export default function SurahView({ id }: SurahViewProps) {
         if (preferences.readerMode === "focus") setFocusIndex(target - 1);
         else {
             setVisibleCount((current) => Math.max(current, target));
-            window.setTimeout(() => document.getElementById(`ayah-${id}-${target}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+            window.setTimeout(() => document.getElementById(`ayah-${id}-${target}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
         }
         setJumpAyah("");
     };
