@@ -133,7 +133,6 @@ export function readPrayerLocation(): SavedPrayerLocation {
 }
 
 interface LocationRequestOptions {
-    enableHighAccuracy?: boolean;
     maximumAge?: number;
 }
 
@@ -144,7 +143,7 @@ function requestBrowserPosition(options: LocationRequestOptions = {}): Promise<G
             return;
         }
         navigator.geolocation.getCurrentPosition(resolve, reject, {
-            enableHighAccuracy: options.enableHighAccuracy ?? false,
+            enableHighAccuracy: false,
             timeout: 20_000,
             maximumAge: options.maximumAge ?? 5 * 60 * 1000,
         });
@@ -157,15 +156,15 @@ export async function requestAndSavePrayerLocation(options: LocationRequestOptio
 
     if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable("Geolocation")) {
         const current = await Geolocation.checkPermissions();
-        const hasPermission = current.location === "granted" || current.coarseLocation === "granted";
-        const permission = hasPermission
+        // The Android app only declares approximate location, so never ask for the precise "location" group there.
+        const permission = current.coarseLocation === "granted"
             ? current
-            : await Geolocation.requestPermissions({ permissions: ["location", "coarseLocation"] });
-        if (permission.location !== "granted" && permission.coarseLocation !== "granted") {
+            : await Geolocation.requestPermissions({ permissions: ["coarseLocation"] });
+        if (permission.coarseLocation !== "granted") {
             throw new Error("Location permission was not allowed.");
         }
         const position = await Geolocation.getCurrentPosition({
-            enableHighAccuracy: options.enableHighAccuracy ?? false,
+            enableHighAccuracy: false,
             timeout: 20_000,
             maximumAge: options.maximumAge ?? 5 * 60 * 1000,
         });

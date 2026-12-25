@@ -35,7 +35,7 @@ export default function PrivacyPage() {
                             </div>
                             <div>
                                 <h3 className="font-semibold text-foreground mb-2">Location</h3>
-                                <p>The app requests approximate or precise location only when you use location-based prayer times, the Islamic calendar, or Qibla features. Location is used for the requested calculation and is not stored as a location history in our database.</p>
+                                <p>The Android app asks only for your approximate location, and on the website your browser decides how exact the location it shares is. Location is requested only when you use location-based prayer times, the Islamic calendar, or Qibla features. Location is used for the requested calculation and is not stored as a location history in our database.</p>
                             </div>
                             <div>
                                 <h3 className="font-semibold text-foreground mb-2">On-device preferences</h3>

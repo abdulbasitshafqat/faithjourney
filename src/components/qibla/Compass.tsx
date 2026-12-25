@@ -173,7 +173,7 @@ export function Compass() {
         setIsLocating(true);
         setLocationError(null);
         try {
-            const current = await requestAndSavePrayerLocation({ enableHighAccuracy: true, maximumAge: 0 });
+            const current = await requestAndSavePrayerLocation({ maximumAge: 0 });
             applyLocation(current);
             setShowLocationPicker(false);
             toast({ title: "Location updated", description: "Qibla bearing now uses your current location." });

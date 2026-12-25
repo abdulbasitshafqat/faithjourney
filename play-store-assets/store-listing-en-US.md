@@ -67,7 +67,7 @@ Account deletion: https://www.faithjourney.pro/account-deletion
 
 ## Data safety working draft
 
-- Data collected: email address and user/account identifiers for authentication; optional profile name/avatar from Google Sign-In; user activity such as bookmarks, reading progress, and streak data when signed in (the journal, prayer tracker and lesson results stay on the device and are not collected); precise or approximate location when the user invokes location-based features; standard diagnostics/security logs handled by hosting and API providers
+- Data collected: email address and user/account identifiers for authentication; optional profile name/avatar from Google Sign-In; user activity such as bookmarks, reading progress, and streak data when signed in (the journal, prayer tracker and lesson results stay on the device and are not collected); approximate location when the user invokes location-based features; standard diagnostics/security logs handled by hosting and API providers
 - Data shared: coordinates are sent to the AlAdhan prayer-time service only when prayer calculations are requested; authentication and account data are processed by Supabase; Google processes data only when Google Sign-In is chosen
 - Data use: app functionality, account management, personalization, security, and reliability
 - Security: data encrypted in transit
@@ -98,3 +98,8 @@ Account deletion: https://www.faithjourney.pro/account-deletion
 - Daily verse and dua reminders now arrive every day
 - Prayer alerts ask for your city before they are set
 - Go to ayah and audio now show the start of long ayahs
+
+## Release notes for 1.1.2 (versionCode 17)
+
+- The app now asks only for your approximate location, never your precise location
+- Prayer times and Qibla work as before, and you can still choose a city instead

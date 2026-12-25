@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
+import { patchGeolocation } from "./patch-geolocation.mjs";
 
 const projectRoot = resolve(import.meta.dirname, "..");
 const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
@@ -41,4 +42,5 @@ removeGeneratedWorkbox("out");
 // The native WebView does not use a web service worker. Never package a stale
 // PWA worker from public/, where it could serve outdated chunks after updates.
 removeNativeServiceWorker(".next-capacitor");
+patchGeolocation(projectRoot);
 run(npxCommand, ["cap", "sync", "android"], { ...process.env, CAPACITOR_BUILD: "true" });
