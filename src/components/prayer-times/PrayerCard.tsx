@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getPrayerTimes, CALCULATION_METHODS } from "@/lib/api/prayer-times";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MapPin, Sunrise, Sun, Sunset, Moon, Bell, BellOff, Volume2, Settings2, Info, Clock, Sparkles, PlayCircle, StopCircle, Navigation, Search, X } from "lucide-react";
+import { MapPin, Sunrise, Sun, Sunset, Moon, Bell, BellOff, Volume2, Settings2, Info, Clock, Sparkles, PlayCircle, StopCircle, Navigation, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -24,9 +24,12 @@ import {
     updatePrayerAlerts,
     type AdhanSoundId,
 } from "@/lib/prayer-notifications";
-import { PRAYER_LOCATION_PRESETS } from "@/lib/data/prayer-locations";
+import type { PrayerLocation } from "@/lib/data/prayer-locations";
+import { CitySearch } from "@/components/prayer-times/CitySearch";
 import { cn } from "@/lib/utils";
 import {
+    hasChosenPrayerLocation,
+    LocationError,
     PRAYER_LOCATION_EVENT,
     readPrayerLocation,
     requestAndSavePrayerLocation,
@@ -46,7 +49,8 @@ export function PrayerCard() {
     const [school, setSchool] = useState(1);
     const [showSettings, setShowSettings] = useState(false);
     const [showLocationPicker, setShowLocationPicker] = useState(false);
-    const [locationQuery, setLocationQuery] = useState("");
+    const [locationChosen, setLocationChosen] = useState(true);
+    const [locationProblem, setLocationProblem] = useState<string | null>(null);
     const [isLocating, setIsLocating] = useState(false);
     const [currentTime, setCurrentTime] = useState(new Date());
     const [previewAudio, setPreviewAudio] = useState<HTMLAudioElement | null>(null);
@@ -62,42 +66,41 @@ export function PrayerCard() {
     const applyLocation = useCallback((location: SavedPrayerLocation) => {
         setCoords({ lat: location.lat, lng: location.lng });
         setActiveCityName(location.label);
+        setLocationChosen(Date.parse(location.updatedAt) > 0);
+        setLocationProblem(null);
         setError(null);
     }, []);
 
-    const triggerLocationSearch = async () => {
+    const triggerLocationSearch = useCallback(async () => {
         setIsLocating(true);
+        setLocationProblem(null);
         try {
             const location = await requestAndSavePrayerLocation();
             applyLocation(location);
             setShowLocationPicker(false);
             toast({ title: "Location updated", description: `Prayer times now use ${location.label}.` });
         } catch (e) {
-            console.error("Geolocation trigger failed:", e);
-            toast({
-                title: "Location was not available",
-                description: "Your saved prayer times are unchanged. Choose a city below, or allow approximate location in Android settings.",
-                variant: "destructive",
-            });
+            setLocationProblem(e instanceof LocationError ? e.message : "Your location could not be found. Choose your city instead.");
             setShowLocationPicker(true);
         } finally {
             setIsLocating(false);
         }
-    };
+    }, [applyLocation, toast]);
 
-    const filteredCities = useMemo(() => {
-        const query = locationQuery.trim().toLowerCase();
-        if (!query) return PRAYER_LOCATION_PRESETS;
-        return PRAYER_LOCATION_PRESETS.filter((city) => `${city.name} ${city.country}`.toLowerCase().includes(query));
-    }, [locationQuery]);
+    // Ask once when prayer times are opened without a place, because the times depend on it.
+    useEffect(() => {
+        if (hasChosenPrayerLocation() || localStorage.getItem("fj_location_asked")) return;
+        const timer = window.setTimeout(() => {
+            localStorage.setItem("fj_location_asked", "1");
+            void triggerLocationSearch();
+        }, 600);
+        return () => window.clearTimeout(timer);
+    }, [triggerLocationSearch]);
 
-    const chooseCity = (cityName: string) => {
-        const city = PRAYER_LOCATION_PRESETS.find((item) => item.name === cityName);
-        if (!city) return;
+    const chooseCity = (city: PrayerLocation) => {
         applyLocation(savePresetPrayerLocation(city));
         setShowLocationPicker(false);
-        setLocationQuery("");
-        toast({ title: "City updated", description: `Prayer times now use ${cityName}.` });
+        toast({ title: "City updated", description: `Prayer times now use ${city.name}.` });
     };
 
     useEffect(() => {
@@ -362,6 +365,16 @@ export function PrayerCard() {
                 </div>
             </div>
 
+            {!locationChosen && !showLocationPicker && (
+                <div role="status" className="fj-surface flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm leading-6"><strong>These are Karachi times.</strong> Set your own location for the right times.</p>
+                    <Button type="button" className="min-h-11 shrink-0 rounded-xl" onClick={() => void triggerLocationSearch()} disabled={isLocating}>
+                        <Navigation className={cn("mr-2 h-4 w-4", isLocating && "animate-pulse")} />
+                        {isLocating ? "Finding you…" : "Use my location"}
+                    </Button>
+                </div>
+            )}
+
             {data?.source === "local" && (
                 <div role="status" className="rounded-2xl border border-primary/15 bg-primary/[0.04] px-4 py-3 text-sm text-muted-foreground">
                     Prayer times are being calculated on this device with your selected method and Asr school.
@@ -374,44 +387,21 @@ export function PrayerCard() {
                         <div>
                             <p className="fj-eyebrow">Prayer location</p>
                             <h3 className="mt-1 font-serif text-xl font-semibold">Use your area or choose a city</h3>
-                            <p className="mt-1 text-xs leading-5 text-muted-foreground">Approximate location is enough. Faith Journey does not track you in the background.</p>
+                            <p className="mt-1 text-xs leading-5 text-muted-foreground">Your location is read only while you use Faith Journey, never in the background.</p>
                         </div>
                         <Button type="button" size="icon" variant="ghost" className="h-10 w-10 shrink-0 rounded-full" onClick={() => setShowLocationPicker(false)} aria-label="Close location picker"><X className="h-4 w-4" /></Button>
                     </div>
+
+                    {locationProblem && <p role="alert" className="mt-4 rounded-xl border border-secondary/30 bg-secondary/10 p-3 text-sm leading-6 text-foreground">{locationProblem}</p>}
 
                     <Button type="button" className="mt-4 min-h-12 w-full rounded-xl" onClick={() => void triggerLocationSearch()} disabled={isLocating}>
                         <Navigation className={cn("mr-2 h-4 w-4", isLocating && "animate-pulse")} />
                         {isLocating ? "Finding your area…" : "Use my current location"}
                     </Button>
 
-                    <div className="relative mt-4">
-                        <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                        <input
-                            value={locationQuery}
-                            onChange={(event) => setLocationQuery(event.target.value)}
-                            placeholder="Search city or country"
-                            aria-label="Search prayer cities"
-                            className="h-12 w-full rounded-xl border border-border bg-background pl-10 pr-4 text-sm outline-none transition focus:border-secondary focus:ring-2 focus:ring-secondary/20"
-                        />
+                    <div className="mt-4">
+                        <CitySearch selected={locationChosen ? activeCityName : undefined} onChoose={chooseCity} />
                     </div>
-
-                    <div className="mt-3 grid max-h-72 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
-                        {filteredCities.map((city) => (
-                            <button
-                                type="button"
-                                key={city.name}
-                                onClick={() => chooseCity(city.name)}
-                                className={cn(
-                                    "min-h-12 rounded-xl border px-4 py-2.5 text-left transition hover:border-secondary/60 hover:bg-secondary/[0.06]",
-                                    activeCityName === city.name ? "border-secondary bg-secondary/[0.08]" : "border-border",
-                                )}
-                            >
-                                <span className="block text-sm font-bold text-foreground">{city.name}</span>
-                                <span className="block text-[10px] text-muted-foreground">{city.country}</span>
-                            </button>
-                        ))}
-                    </div>
-                    {!filteredCities.length && <p className="py-8 text-center text-sm text-muted-foreground">No saved city matches that search. Use current location for anywhere else.</p>}
                 </section>
             )}
 

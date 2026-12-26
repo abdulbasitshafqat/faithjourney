@@ -103,3 +103,10 @@ Account deletion: https://www.faithjourney.pro/account-deletion
 
 - The app now asks only for your approximate location, never your precise location
 - Prayer times and Qibla work as before, and you can still choose a city instead
+
+## Release notes for 1.1.3 (versionCode 18)
+
+- Prayer times and Qibla now use where you really are, not Karachi
+- If Location is switched off, the app offers to turn it on
+- Your location updates by itself when you travel
+- Search about 23,000 cities and towns

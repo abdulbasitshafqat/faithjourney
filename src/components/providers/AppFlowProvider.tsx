@@ -11,6 +11,7 @@ import { describeAuthLinkError } from '@/lib/auth-redirect';
 import { Browser } from '@capacitor/browser';
 import { PermissionPrimer } from '@/components/onboarding/PermissionPrimer';
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
+import { PRAYER_LOCATION_EVENT, refreshPrayerLocation } from '@/lib/prayer-location';
 import { readEnabledPrayerAlerts, shouldRefreshPrayerNotifications, syncPrayerNotifications } from '@/lib/prayer-notifications';
 
 export default function AppFlowProvider({ children }: { children: React.ReactNode }) {
@@ -146,16 +147,24 @@ export default function AppFlowProvider({ children }: { children: React.ReactNod
             ? App.addListener("appStateChange", ({ isActive }) => {
                 if (!isActive) return;
                 syncSpiritualReminders();
-                syncPrayerAlerts();
+                // Check the place first, so alerts are set for where the phone is now.
+                void refreshPrayerLocation().finally(syncPrayerAlerts);
             })
             : null;
+        const handleVisible = () => {
+            if (document.visibilityState === "visible") void refreshPrayerLocation();
+        };
 
         syncSpiritualReminders();
-        syncPrayerAlerts();
+        void refreshPrayerLocation().finally(syncPrayerAlerts);
+        document.addEventListener("visibilitychange", handleVisible);
+        window.addEventListener(PRAYER_LOCATION_EVENT, syncPrayerAlerts);
         window.addEventListener("faithjourney:notification-preferences", syncSpiritualReminders);
 
         return () => {
             window.removeEventListener("faithjourney:notification-preferences", syncSpiritualReminders);
+            document.removeEventListener("visibilitychange", handleVisible);
+            window.removeEventListener(PRAYER_LOCATION_EVENT, syncPrayerAlerts);
             backButtonListener?.then(listener => listener.remove()).catch(() => undefined);
             appUrlOpenListener?.then(listener => listener.remove()).catch(() => undefined);
             appStateListener?.then(listener => listener.remove()).catch(() => undefined);
