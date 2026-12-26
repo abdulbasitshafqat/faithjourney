@@ -6,7 +6,7 @@
 export const TESTER_GROUP_URL = "";
 export const PLAY_TEST_URL = "https://play.google.com/apps/testing/com.faithjourney.pro";
 export const CONTACT_EMAIL = "faithjourney.pro1@gmail.com";
-export const APP_VERSION = "1.1.1";
+export const APP_VERSION = "1.1.3";
 
 export const feedbackMailto = (subject: string, body = "") =>
     `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;

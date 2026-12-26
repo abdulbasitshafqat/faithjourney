@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { Geolocation } from "@capacitor/geolocation";
+import { describePlace, distanceKm, loadCities } from "@/lib/cities";
 import { PRAYER_LOCATION_BY_NAME, PRAYER_LOCATION_PRESETS, type PrayerLocation } from "@/lib/data/prayer-locations";
 
 export const PRAYER_LOCATION_KEY = "fj_prayer_location_v2";
@@ -23,22 +24,26 @@ function emitLocationChange(location: SavedPrayerLocation) {
     }
 }
 
+/** Used when the full city list cannot be loaded. */
 function nearestPresetLabel(lat: number, lng: number) {
-    const toRadians = (value: number) => value * Math.PI / 180;
     let nearest: PrayerLocation | null = null;
     let nearestDistance = Number.POSITIVE_INFINITY;
     for (const city of PRAYER_LOCATION_PRESETS) {
-        const latDelta = toRadians(city.lat - lat);
-        const lngDelta = toRadians(city.lng - lng);
-        const a = Math.sin(latDelta / 2) ** 2
-            + Math.cos(toRadians(lat)) * Math.cos(toRadians(city.lat)) * Math.sin(lngDelta / 2) ** 2;
-        const distance = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        const distance = distanceKm(lat, lng, city.lat, city.lng);
         if (distance < nearestDistance) {
             nearest = city;
             nearestDistance = distance;
         }
     }
     return nearest && nearestDistance <= 120 ? `Near ${nearest.name}` : "Current location";
+}
+
+async function placeLabel(lat: number, lng: number) {
+    try {
+        return describePlace(await loadCities(), lat, lng) ?? "Current location";
+    } catch {
+        return nearestPresetLabel(lat, lng);
+    }
 }
 
 export function savePrayerLocation(location: SavedPrayerLocation) {
@@ -132,62 +137,132 @@ export function readPrayerLocation(): SavedPrayerLocation {
     return fallbackLocation;
 }
 
+export type LocationProblem = "denied" | "off" | "timeout" | "unavailable";
+
+const PROBLEM_MESSAGES: Record<LocationProblem, { native: string; web: string }> = {
+    denied: {
+        native: "Location is blocked for Faith Journey. Open your phone's Settings, Apps, Faith Journey, Permissions, then allow Location.",
+        web: "Location is blocked for this website. Allow it from the icon beside the web address, then try again.",
+    },
+    off: {
+        native: "Location is switched off on your phone. Turn it on, then try again.",
+        web: "Location is switched off on this device. Turn it on, then try again.",
+    },
+    timeout: {
+        native: "Your phone took too long to find your location. Try again near a window or with Wi-Fi on.",
+        web: "Your device took too long to find your location. Try again.",
+    },
+    unavailable: {
+        native: "Your phone could not find your location. Try again, or choose your city.",
+        web: "Your device could not find your location. Try again, or choose your city.",
+    },
+};
+
+export class LocationError extends Error {
+    constructor(public readonly problem: LocationProblem, native: boolean) {
+        super(PROBLEM_MESSAGES[problem][native ? "native" : "web"]);
+        this.name = "LocationError";
+    }
+}
+
+/** Reads the error codes of browsers (1 to 3) and of the Capacitor plugin (OS-PLUG-GLOC-xxxx). */
+export function locationProblem(error: unknown): LocationProblem {
+    const code = String((error as { code?: unknown } | null)?.code ?? "");
+    if (code === "1" || code === "OS-PLUG-GLOC-0003") return "denied";
+    if (code === "OS-PLUG-GLOC-0007" || code === "OS-PLUG-GLOC-0009" || code === "OS-PLUG-GLOC-0017") return "off";
+    if (code === "3" || code === "OS-PLUG-GLOC-0010") return "timeout";
+    return "unavailable";
+}
+
 interface LocationRequestOptions {
-    enableHighAccuracy?: boolean;
     maximumAge?: number;
 }
 
-function requestBrowserPosition(options: LocationRequestOptions = {}): Promise<GeolocationPosition> {
+const usesNativeLocation = () => Capacitor.isNativePlatform() && Capacitor.isPluginAvailable("Geolocation");
+
+function browserPosition(options: PositionOptions): Promise<GeolocationPosition> {
     return new Promise((resolve, reject) => {
-        if (!navigator.geolocation) {
-            reject(new Error("Location is not supported on this device."));
-            return;
-        }
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-            enableHighAccuracy: options.enableHighAccuracy ?? false,
-            timeout: 20_000,
-            maximumAge: options.maximumAge ?? 5 * 60 * 1000,
-        });
+        if (!navigator.geolocation) reject(new Error("Location is not supported on this device."));
+        else navigator.geolocation.getCurrentPosition(resolve, reject, options);
     });
 }
 
-export async function requestAndSavePrayerLocation(options: LocationRequestOptions = {}): Promise<SavedPrayerLocation> {
-    let latitude: number;
-    let longitude: number;
-
-    if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable("Geolocation")) {
-        const current = await Geolocation.checkPermissions();
-        const hasPermission = current.location === "granted" || current.coarseLocation === "granted";
-        const permission = hasPermission
-            ? current
-            : await Geolocation.requestPermissions({ permissions: ["location", "coarseLocation"] });
-        if (permission.location !== "granted" && permission.coarseLocation !== "granted") {
-            throw new Error("Location permission was not allowed.");
+async function currentPosition(maximumAge: number): Promise<{ lat: number; lng: number }> {
+    const native = usesNativeLocation();
+    try {
+        let coords: { latitude: number; longitude: number };
+        if (native) {
+            // Ask for the position directly. The plugin then requests approximate permission itself and offers to
+            // switch Location on. Its checkPermissions call only fails while Location is off, which looked like a refusal.
+            ({ coords } = await Geolocation.getCurrentPosition({ enableHighAccuracy: false, timeout: 20_000, maximumAge }));
+        } else {
+            try {
+                ({ coords } = await browserPosition({ enableHighAccuracy: true, timeout: 12_000, maximumAge }));
+            } catch (error) {
+                if (locationProblem(error) === "denied") throw error;
+                // Indoors and on computers there may be no GPS fix, so accept the Wi-Fi or network position.
+                ({ coords } = await browserPosition({ enableHighAccuracy: false, timeout: 15_000, maximumAge: 10 * 60_000 }));
+            }
         }
-        const position = await Geolocation.getCurrentPosition({
-            enableHighAccuracy: options.enableHighAccuracy ?? false,
-            timeout: 20_000,
-            maximumAge: options.maximumAge ?? 5 * 60 * 1000,
-        });
-        latitude = position.coords.latitude;
-        longitude = position.coords.longitude;
-    } else {
-        const position = await requestBrowserPosition(options);
-        latitude = position.coords.latitude;
-        longitude = position.coords.longitude;
+        if (!Number.isFinite(coords.latitude) || !Number.isFinite(coords.longitude)) throw new Error("Invalid position");
+        return { lat: coords.latitude, lng: coords.longitude };
+    } catch (error) {
+        throw new LocationError(locationProblem(error), native);
     }
+}
 
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-        throw new Error("Your device returned an invalid location.");
-    }
-
+export async function requestAndSavePrayerLocation(options: LocationRequestOptions = {}): Promise<SavedPrayerLocation> {
+    const { lat, lng } = await currentPosition(options.maximumAge ?? 60_000);
     const location: SavedPrayerLocation = {
         source: "device",
-        label: nearestPresetLabel(latitude, longitude),
-        lat: latitude,
-        lng: longitude,
+        label: await placeLabel(lat, lng),
+        lat,
+        lng,
         updatedAt: new Date().toISOString(),
     };
     savePrayerLocation(location);
     return location;
+}
+
+async function locationAlreadyAllowed() {
+    try {
+        if (usesNativeLocation()) return (await Geolocation.checkPermissions()).coarseLocation === "granted";
+        return (await navigator.permissions.query({ name: "geolocation" })).state === "granted";
+    } catch {
+        return false;
+    }
+}
+
+export const LOCATION_REFRESH_MS = 15 * 60_000;
+export const LOCATION_MOVE_KM = 2;
+
+/** A city picked by hand always stays. Otherwise the place is checked again at most every 15 minutes. */
+export function shouldRefreshLocation(saved: SavedPrayerLocation, now = Date.now()) {
+    const updated = Date.parse(saved.updatedAt);
+    if (!(updated > 0)) return true;
+    return saved.source === "device" && now - updated >= LOCATION_REFRESH_MS;
+}
+
+let refreshing: Promise<void> | null = null;
+let lastAttempt = 0;
+
+/** Follows the user when they travel. Never shows a permission prompt or an error. */
+export function refreshPrayerLocation(): Promise<void> {
+    refreshing ??= (async () => {
+        const saved = readPrayerLocation();
+        if (!shouldRefreshLocation(saved) || Date.now() - lastAttempt < 60_000 || !(await locationAlreadyAllowed())) return;
+        lastAttempt = Date.now();
+        const { lat, lng } = await currentPosition(5 * 60_000);
+        // The user may have picked a city while the position was loading.
+        if (readPrayerLocation().updatedAt !== saved.updatedAt) return;
+        const label = await placeLabel(lat, lng);
+        const moved = saved.source !== "device" || !(Date.parse(saved.updatedAt) > 0) || distanceKm(saved.lat, saved.lng, lat, lng) >= LOCATION_MOVE_KM;
+        if (moved || label !== saved.label) {
+            savePrayerLocation({ source: "device", label, ...(moved ? { lat, lng } : { lat: saved.lat, lng: saved.lng }), updatedAt: new Date().toISOString() });
+        } else {
+            // Same place: note the check quietly, so an active Qibla compass is not restarted.
+            localStorage.setItem(PRAYER_LOCATION_KEY, JSON.stringify({ ...saved, updatedAt: new Date().toISOString() }));
+        }
+    })().catch(() => undefined).finally(() => { refreshing = null; });
+    return refreshing;
 }

@@ -95,7 +95,7 @@ export function PermissionPrimer() {
                     <PermissionStatus
                         icon={MapPin}
                         title="Accurate prayer times"
-                        description="Approximate location is enough and stays on this device."
+                        description="Approximate location is enough."
                         state={locationState}
                     />
                     <PermissionStatus
@@ -108,7 +108,7 @@ export function PermissionPrimer() {
 
                 <div className="mt-5 flex items-center gap-2 rounded-2xl bg-muted/45 p-3 text-xs leading-5 text-muted-foreground">
                     <ShieldCheck className="h-4 w-4 shrink-0 text-secondary" />
-                    Your coordinates stay on this device and are not added to your Faith Journey account.
+                    Your location is never added to your account. Only a position rounded to about 1 km goes to the prayer-time service.
                 </div>
 
                 <div className="mt-6 grid grid-cols-[auto_1fr] gap-3">

@@ -10,12 +10,12 @@ const withPWA = require('next-pwa')({
   register: false, // registered by components/providers/OfflineSupport.tsx
   skipWaiting: true,
   // Do not make every visitor download the adhan audio, share image or hadith library up front.
-  publicExcludes: ['!data/hadith/**/*', '!audio/**/*', '!og-image.png', '!icon.png'],
+  publicExcludes: ['!data/hadith/**/*', '!data/cities.json', '!audio/**/*', '!og-image.png', '!icon.png'],
   buildExcludes: [/app-build-manifest\.json$/, /dynamic-css-manifest\.json$/],
   runtimeCaching: [
     { urlPattern: ({ request }: { request: Request }) => request.mode === 'navigate', handler: 'NetworkFirst', options: { cacheName: 'pages', networkTimeoutSeconds: 4, expiration: { maxEntries: 120 } } },
     { urlPattern: ({ url }: { url: URL }) => url.origin === self.location.origin && url.pathname.endsWith('.txt'), handler: 'NetworkFirst', options: { cacheName: 'page-data', networkTimeoutSeconds: 4, expiration: { maxEntries: 120 } } },
-    { urlPattern: ({ url }: { url: URL }) => url.origin === self.location.origin && url.pathname.startsWith('/data/hadith/'), handler: 'StaleWhileRevalidate', options: { cacheName: 'hadith', expiration: { maxEntries: 60 } } },
+    { urlPattern: ({ url }: { url: URL }) => url.origin === self.location.origin && (url.pathname.startsWith('/data/hadith/') || url.pathname === '/data/cities.json'), handler: 'StaleWhileRevalidate', options: { cacheName: 'hadith', expiration: { maxEntries: 60 } } },
     { urlPattern: ({ url }: { url: URL }) => url.origin === self.location.origin && url.pathname.startsWith('/_next/static/'), handler: 'CacheFirst', options: { cacheName: 'static', expiration: { maxEntries: 200 } } },
   ],
 });

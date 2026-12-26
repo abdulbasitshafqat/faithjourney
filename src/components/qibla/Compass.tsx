@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
     AlertTriangle,
     Check,
@@ -15,9 +15,9 @@ import {
     Signal,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { CitySearch } from "@/components/prayer-times/CitySearch";
 import { useToast } from "@/hooks/use-toast";
-import { PRAYER_LOCATION_PRESETS } from "@/lib/data/prayer-locations";
+import type { PrayerLocation } from "@/lib/data/prayer-locations";
 import { calculateQibla } from "@/lib/qibla";
 import { NativeCompass, type NativeCompassHeading } from "@/lib/native-compass";
 import {
@@ -173,7 +173,7 @@ export function Compass() {
         setIsLocating(true);
         setLocationError(null);
         try {
-            const current = await requestAndSavePrayerLocation({ enableHighAccuracy: true, maximumAge: 0 });
+            const current = await requestAndSavePrayerLocation({ maximumAge: 0 });
             applyLocation(current);
             setShowLocationPicker(false);
             toast({ title: "Location updated", description: "Qibla bearing now uses your current location." });
@@ -182,7 +182,7 @@ export function Compass() {
             setLocationError(message);
             toast({
                 title: "Location not available",
-                description: "Choose a city instead, or allow location access in your device settings.",
+                description: message,
                 variant: "destructive",
             });
         } finally {
@@ -190,9 +190,7 @@ export function Compass() {
         }
     };
 
-    const chooseCity = (cityName: string) => {
-        const city = PRAYER_LOCATION_PRESETS.find((item) => item.name === cityName);
-        if (!city) return;
+    const chooseCity = (city: PrayerLocation) => {
         stopCompassSensors();
         applyLocation(savePresetPrayerLocation(city));
         setShowLocationPicker(false);
@@ -331,8 +329,6 @@ export function Compass() {
             ? "Turn right toward the gold marker"
             : "Turn left toward the gold marker";
 
-    const cityItems = useMemo(() => PRAYER_LOCATION_PRESETS, []);
-
     return (
         <div className="mx-auto max-w-4xl space-y-5">
             <header className="space-y-2 text-center">
@@ -454,18 +450,7 @@ export function Compass() {
                                     {isLocating ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <LocateFixed className="mr-2 h-4 w-4" />}
                                     {isLocating ? "Finding your area…" : "Use current location"}
                                 </Button>
-                                <Select onValueChange={chooseCity}>
-                                    <SelectTrigger className="min-h-12 rounded-xl bg-background" aria-label="Choose a city for Qibla calculation">
-                                        <SelectValue placeholder="Or choose a city" />
-                                    </SelectTrigger>
-                                    <SelectContent className="max-h-72">
-                                        {cityItems.map((city) => (
-                                            <SelectItem key={`${city.name}-${city.country}`} value={city.name}>
-                                                {city.name} · {city.country}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                <CitySearch selected={location?.label} onChoose={chooseCity} />
                                 <p className="text-xs leading-5 text-muted-foreground">Location is used on this device to calculate direction. Faith Journey does not keep a location history.</p>
                             </div>
                         )}

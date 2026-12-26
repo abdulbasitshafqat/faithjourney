@@ -203,6 +203,9 @@ function methodParameters(method: number, school: number, dateKey: string, timeZ
     return parameters;
 }
 
+/** About 1 km. The provider never needs an exact position, and prayer times change by only a few seconds. */
+const roundForProvider = (degrees: number) => degrees.toFixed(2);
+
 function localPrayerDay(latitude: number, longitude: number, method: number, school: number, dateKey: string, timeZone: string): PrayerTimesResponse["data"] {
     const { year, month, day } = parseDateKey(dateKey);
     const coordinates = new Coordinates(latitude, longitude);
@@ -284,7 +287,7 @@ export async function getPrayerTimes(
     school = 1,
 ): Promise<PrayerTimesResponse> {
     const timestamp = Math.floor(Date.now() / 1000);
-    const url = `https://api.aladhan.com/v1/timings/${timestamp}?latitude=${latitude}&longitude=${longitude}&method=${method}&school=${school}`;
+    const url = `https://api.aladhan.com/v1/timings/${timestamp}?latitude=${roundForProvider(latitude)}&longitude=${roundForProvider(longitude)}&method=${method}&school=${school}`;
     try {
         const payload = await fetchJson<unknown>(url);
         if (hasValidTimings(payload)) return { ...payload, source: "aladhan" };
@@ -305,7 +308,7 @@ export async function getPrayerCalendar(
     const today = new Date();
     const targetMonth = month || today.getMonth() + 1;
     const targetYear = year || today.getFullYear();
-    const url = `https://api.aladhan.com/v1/calendar?latitude=${latitude}&longitude=${longitude}&method=${method}&school=${school}&month=${targetMonth}&year=${targetYear}`;
+    const url = `https://api.aladhan.com/v1/calendar?latitude=${roundForProvider(latitude)}&longitude=${roundForProvider(longitude)}&method=${method}&school=${school}&month=${targetMonth}&year=${targetYear}`;
     try {
         const payload = await fetchJson<CalendarResponse>(url);
         if (Array.isArray(payload?.data) && payload.data.length > 0 && hasValidTimings({ data: payload.data[0] })) {

@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   Sparkles,
   Star,
+  MapPin,
 } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -36,7 +37,7 @@ import { getCanonicalSurahPath } from "@/lib/data/surah-names";
 import { useAudioPlayer } from "@/components/providers/AudioPlayerContext";
 import { getSurahName } from "@/lib/quran-progress";
 import { useJourneyProgress } from "@/hooks/useJourneyProgress";
-import { PRAYER_LOCATION_EVENT, readPrayerLocation, type SavedPrayerLocation } from "@/lib/prayer-location";
+import { LocationError, PRAYER_LOCATION_EVENT, readPrayerLocation, requestAndSavePrayerLocation, type SavedPrayerLocation } from "@/lib/prayer-location";
 import { useAppLanguage } from "@/components/providers/LanguageProvider";
 
 const PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as const;
@@ -57,7 +58,10 @@ function formatClock(value?: string) {
 
 function PrayerRhythm() {
   const [coords, setCoords] = useState({ lat: 24.8607, lng: 67.0011 });
-  const [locationName, setLocationName] = useState("Karachi");
+  const [locationName, setLocationName] = useState("");
+  const [locationChosen, setLocationChosen] = useState(true);
+  const [locating, setLocating] = useState(false);
+  const [locationProblem, setLocationProblem] = useState<string | null>(null);
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -66,6 +70,8 @@ function PrayerRhythm() {
     const applyLocation = (location: SavedPrayerLocation) => {
       setCoords({ lat: location.lat, lng: location.lng });
       setLocationName(location.label);
+      setLocationChosen(Date.parse(location.updatedAt) > 0);
+      setLocationProblem(null);
     };
     const locationTimer = window.setTimeout(() => applyLocation(readPrayerLocation()), 0);
     const handleLocation = (event: Event) => applyLocation((event as CustomEvent<SavedPrayerLocation>).detail);
@@ -77,6 +83,18 @@ function PrayerRhythm() {
       window.removeEventListener(PRAYER_LOCATION_EVENT, handleLocation);
     };
   }, []);
+
+  const locateMe = async () => {
+    setLocating(true);
+    setLocationProblem(null);
+    try {
+      await requestAndSavePrayerLocation();
+    } catch (error) {
+      setLocationProblem(error instanceof LocationError ? error.message : "Your location could not be found.");
+    } finally {
+      setLocating(false);
+    }
+  };
 
   const { data, isLoading } = useQuery({
     queryKey: ["home-prayer-times", coords.lat, coords.lng],
@@ -115,7 +133,7 @@ function PrayerRhythm() {
                 {nextPrayer?.name ?? "Prayer"}
               </h2>
             )}
-            <p className="mt-1 text-sm text-white/62">{locationName} · {nextPrayer ? formatClock(nextPrayer.at.toTimeString()) : "Loading time"}</p>
+            <p className="mt-1 text-sm text-white/62">{locationName ? `${locationName} · ` : ""}{nextPrayer ? formatClock(nextPrayer.at.toTimeString()) : "Loading time"}</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3 text-right backdrop-blur-sm">
             <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-white/50">Begins in</p>
@@ -125,6 +143,18 @@ function PrayerRhythm() {
           </div>
         </div>
       </div>
+
+      {!locationChosen && (
+        <div className="border-t border-white/10 px-5 py-4 sm:px-7" role="status">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-white/80">These are Karachi times, not yours yet.</p>
+            <button type="button" onClick={() => void locateMe()} disabled={locating} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f1d59d] px-5 text-sm font-bold text-[#17382f] transition hover:brightness-105 disabled:opacity-70">
+              <MapPin className="h-4 w-4" aria-hidden="true" /> {locating ? "Finding you…" : "Use my location"}
+            </button>
+          </div>
+          {locationProblem && <p role="alert" className="mt-3 text-sm leading-6 text-white/80">{locationProblem} <Link href="/prayer-times" className="font-bold underline">Choose my city</Link></p>}
+        </div>
+      )}
 
       <div className="grid grid-cols-5 border-t border-white/10 bg-black/10 px-2 py-4 sm:px-5">
         {PRAYERS.map((prayer) => {
