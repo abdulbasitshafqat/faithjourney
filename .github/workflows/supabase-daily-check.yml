@@ -1,0 +1,41 @@
+name: Supabase daily check
+
+# Supabase pauses a free project after about a week with too few database queries.
+# This asks the database for one row from a few tables, four times a day.
+# The key below is the public browser key that already ships in src/lib/supabase.ts.
+# Visitors without an account may not read these tables, so the expected answer is
+# the database's own "permission denied" (code 42501). Getting it proves that the
+# database is awake, and no user data is ever returned.
+# If the project is paused or unreachable the run fails and GitHub emails the owner.
+
+on:
+  schedule:
+    - cron: '23 1,7,13,19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask the database
+        run: |
+          key=$(grep -oE "eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+" src/lib/supabase.ts | head -1)
+          url=$(grep -oE "https://[a-z0-9]+\.supabase\.co" src/lib/supabase.ts | head -1)
+          failed=0
+          for table in bookmarks profiles user_progress user_streaks; do
+            body=$(curl -sS --max-time 30 --retry 3 --retry-delay 10 \
+              -H "apikey: $key" -H "Authorization: Bearer $key" \
+              "$url/rest/v1/$table?select=*&limit=1") || body="no answer"
+            if echo "$body" | grep -q '"42501"' || [ "$body" = "[]" ]; then
+              echo "$table: database answered"
+            else
+              echo "::error::$table: unexpected answer"
+              failed=1
+            fi
+          done
+          exit $failed
